@@ -1,13 +1,13 @@
 # coelevate-client
 
-Everything of Coelevate that runs on the customer's side: the Coelevate Company Brain extension for Claude (the `coelevate` plugin) with its skills, the `coelevate` skill for people who administer the platform, and the `coelevate` command-line client.
+Everything of Coelevate that runs on the customer's side: the Coelevate Company Brain extension for Claude (the `coelevate` plugin) with its skills, the `coelevate-admin` skill for people who administer the platform, and the `coelevate` command-line client.
 
-The plugin is what you install to bring your Company Brain into Claude. If you administer the platform, you want the `coelevate` skill and the command line instead: see [Manage the platform](https://docs.coelevate.ai/manage-the-platform).
+The plugin is what you install to bring your Company Brain into Claude. If you administer the platform, you want the `coelevate-admin` skill and the command line instead: see [Manage the platform](https://docs.coelevate.ai/manage-the-platform).
 
 | You want to | Install | Guide |
 |---|---|---|
 | work in Claude from your company's knowledge (the Company Brain) | the Company Brain extension (the `coelevate` plugin): in the Claude app, **Customize**, **Plugins**, **Add marketplace**, `GravityBreak-AI/coelevate-plugins`, then sign in to its `coelevate` connector | https://docs.coelevate.ai/use-your-company-brain |
-| set up, operate and automate the platform | one skill, `npx skills add https://plugins.coelevate.ai/coelevate.zip`, and the command line | https://docs.coelevate.ai/manage-the-platform |
+| set up, operate and automate the platform | one skill, `npx skills add https://docs.coelevate.ai/skills/coelevate-admin.zip`, and the command line | https://docs.coelevate.ai/manage-the-platform |
 
 The skills teach a coding agent to turn a customer's documents into a well-formed context repository, to start every session on the right project and kit, to write and review context changes, and to bind a repository to a project. **Staging is the default for assets**: the agent proposes changes through the plugin's connector (or the command-line client, where the connector cannot be used) and a person reviews and publishes in the Workspace. An agent merges only with a credential a person granted `context:review_assets`, off by default, after that person said yes to a summary of a named revision. A kit is the one thing the agent writes directly, after the assets it holds are published, and it keeps the kits right after every release.
 
@@ -45,17 +45,17 @@ The five public routes, none of which needs a GitHub account or access to this r
 |---|---|---|
 | the `coelevate` client, from PyPI | administration, scripts, CI, and agents that cannot use the connector | `uv tool install coelevate-cli==0.14.0` (or, with nothing installed, `uvx --from coelevate-cli==0.14.0 coelevate --help`) |
 | the Claude Code plugin, from the archive marketplace | Claude Code: the connector, every skill and the session hooks | `claude plugin marketplace add https://plugins.coelevate.ai/marketplace.json` then `claude plugin install coelevate@coelevate-plugins` |
-| every skill, as one zip | any other agent (Cursor, Codex, Gemini CLI) or Claude Code without the plugin | `npx skills add https://plugins.coelevate.ai/coelevate-skills.zip` |
-| the `start-session` skill alone, as a zip | an agent that only needs the front door | `npx skills add https://plugins.coelevate.ai/start-session.zip` |
-| the `coelevate` skill for administering the platform, as a zip | people who manage the platform; it is not part of the plugin | `npx skills add https://plugins.coelevate.ai/coelevate.zip` |
+| every skill, as one zip | any other agent (Cursor, Codex, Gemini CLI) or Claude Code without the plugin | `npx skills add https://docs.coelevate.ai/skills/coelevate-skills.zip` |
+| the `start-session` skill alone, as a zip | an agent that only needs the front door | `npx skills add https://docs.coelevate.ai/skills/start-session.zip` |
+| the `coelevate-admin` skill for administering the platform, as a zip | people who manage the platform; it is not part of the plugin | `npx skills add https://docs.coelevate.ai/skills/coelevate-admin.zip` |
 
-The files on `plugins.coelevate.ai` are the current release (see [Channels](#channels)). The sections below give the detail of each route.
+The `docs.coelevate.ai/skills/` addresses redirect to the files on `plugins.coelevate.ai`, which are the current release (see [Channels](#channels)). The sections below give the detail of each route.
 
 ### Channels
 
 | Channel | Marketplace (Claude Code) | Skills zip | What it is |
 |---|---|---|---|
-| stable (the lines above) | `https://plugins.coelevate.ai/marketplace.json` | `https://plugins.coelevate.ai/coelevate-skills.zip` | the latest release |
+| stable (the lines above) | `https://plugins.coelevate.ai/marketplace.json` | `https://docs.coelevate.ai/skills/coelevate-skills.zip` | the latest release |
 | a pinned release | `https://plugins.coelevate.ai/<version>/marketplace.json` | `https://plugins.coelevate.ai/<version>/coelevate-skills-<version>.zip` | that release, never changed after it is published |
 | latest | `https://plugins.coelevate.ai/latest/marketplace.json` | `https://plugins.coelevate.ai/latest/coelevate-skills-<latest version>.zip` | the build of `main` after every merge, for early adopters |
 
@@ -106,13 +106,13 @@ If you prefer, Claude Code can also update the plugin by itself; that is your ch
 For Cursor, Codex, Gemini CLI or Claude Code without the plugin, every skill installs as a plain Agent Skill from one zip:
 
 ```bash
-npx skills add https://plugins.coelevate.ai/coelevate-skills.zip
+npx skills add https://docs.coelevate.ai/skills/coelevate-skills.zip
 ```
 
 The front-door skill alone installs the same way:
 
 ```bash
-npx skills add https://plugins.coelevate.ai/start-session.zip
+npx skills add https://docs.coelevate.ai/skills/start-session.zip
 ```
 
 Installed this way there is no session-start hook, so `start-session` checks readiness itself as its first step: with the connector it asks `whoami`; otherwise it finds the client, runs its `doctor` check, and reports `ready` or what is still missing (uv, a sign-in with `coelevate init` or a key, a refused key) before any project work. In Claude Code it also says, once, that the plugin adds the automatic session-start connection, and gives the two plugin install commands for you to run; it never runs them.

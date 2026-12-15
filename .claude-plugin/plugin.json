@@ -1,7 +1,7 @@
 {
   "name": "coelevate",
-  "version": "0.16.2",
-  "description": "The Coelevate Company Brain extension for Claude: what you install to bring your Company Brain into Claude. Connects to your Coelevate project with a browser sign-in and nothing else to install: start each session from the kit that fits, turn documents into a reviewed knowledge base, propose what a session taught, and review what is waiting. Stage-only: a human publishes. Administering the platform is the separate coelevate skill and command line.",
+  "version": "0.16.3",
+  "description": "The Coelevate Company Brain extension for Claude: what you install to bring your Company Brain into Claude. Connects to your Coelevate project with a browser sign-in and nothing else to install: start each session from the kit that fits, turn documents into a reviewed knowledge base, propose what a session taught, and review what is waiting. Stage-only: a human publishes. Administering the platform is the separate coelevate-admin skill and command line.",
   "author": {
     "name": "Coelevate"
   },
