@@ -6,10 +6,9 @@ last message, and nothing retrieved reaches the text. The agent, not the hook, t
 looks complete, asks the user, and runs the `learn-from-session` skill. The hook stages nothing and calls no
 network, so it costs nothing on the turns it stays quiet.
 
-The fixed texts are chosen by two inputs only. The entrypoint Claude Code sets: a `-p` run has nobody to answer, so its
+The fixed text is chosen by one input only, the entrypoint Claude Code sets: a `-p` run has nobody to answer, so its
 text says so and tells the agent to run the skill rather than ask; anything else, an unset value included, gets the
-text that asks. And whether the connection's address comes from the session folder's `.env`: then the binding confirms
-nothing, so the text asks for the host and project to be confirmed, and a `-p` run stages nothing.
+text that asks.
 
 Plain stdout from a `Stop` hook never reaches the model, so the reminder is `additionalContext`, which continues
 the conversation for one more turn. That continuation fires `Stop` again with `stop_hook_active` set: it is not a
@@ -18,9 +17,9 @@ turn of the user's work, so it neither counts nor nudges, or the reminder would 
 A session with background tasks or scheduled crons is paused, not done, so a reminder that falls due then waits for
 the next stop. The session counts as bound when a binding sits in or above its current folder or the folder it was
 launched from, or one level below the launch folder, where the session-start hook already reads a repository laid out
-with one folder per project: moving into a subfolder or out of the tree loses no turns. An unbound project or a missing
-client gets no reminder, and any failure (bad input, unusable state) means no reminder too: the hook always exits 0 so
-it can never break a session.
+with one folder per project: moving into a subfolder or out of the tree loses no turns. An unbound project gets no
+reminder, and any failure (bad input, unusable state) means no reminder too: the hook always exits 0 so it can never
+break a session. It starts no program: the skill it points to works through the plugin's connector.
 """
 
 from __future__ import annotations
@@ -28,7 +27,6 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-import shutil
 import stat
 import sys
 import tempfile
@@ -141,15 +139,7 @@ def main() -> int:
     # Imported here so that a failure to import is caught below, and without bytecode so that a hook that runs on
     # every turn leaves no cache folder inside the installed plugin.
     sys.dont_write_bytecode = True
-    from session_start import (
-        _child_bindings,
-        _client_command,
-        _find_binding,
-        _learn_instruction,
-        _read_event,
-        _session,
-        endpoint_from_file,
-    )
+    from session_start import _child_bindings, _find_binding, _learn_instruction, _read_event, _session
 
     event = _read_event()
     if not isinstance(event, dict) or event.get("stop_hook_active"):
@@ -160,11 +150,9 @@ def main() -> int:
     folders = _session_folders(directory)
     if not _bound(folders, _find_binding, _child_bindings):
         return 0  # no binding, or one that names no project
-    if shutil.which(_client_command()[0]) is None:
-        return 0
     paused = bool(event.get("background_tasks") or event.get("session_crons"))
     if _reminder_due(session_id, paused):
-        instruction = _learn_instruction(any(endpoint_from_file(folder) for folder in folders))
+        instruction = _learn_instruction()
         print(
             json.dumps(
                 {

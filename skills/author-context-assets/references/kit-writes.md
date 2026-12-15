@@ -1,6 +1,6 @@
 # Kits: placed by the ops that publish their assets, or written directly
 
-A kit is a named, versioned selection of assets that an agent is given for one kind of work. It is **not an asset**. It never appears in the changeset, in `asset-types` or in a link op, and a release pins assets only: a kit carries no pin. A kit changes in two ways: an asset op can carry `on_publish` actions that add its asset to a kit or take it out when that op is published (below), and the client's `kit` action writes a kit directly, at once, with no review. A kit holds assets of any type except another kit. Every change to a kit appends a version and a line in its journal (who, when, what, and the `rationale` you gave).
+A kit is a named, versioned selection of assets that an agent is given for one kind of work. It is **not an asset**. It never appears in the changeset, in `asset_types` or in a link op, and a release pins assets only: a kit carries no pin. A kit changes in two ways: an asset op can carry `on_publish` actions that add its asset to a kit or take it out when that op is published (below), and the connector's `kit` tool writes a kit directly, at once, with no review. A kit holds assets of any type except another kit. Every change to a kit appends a version and a line in its journal (who, when, what, and the `rationale` you gave).
 
 ## You keep the kits right
 
@@ -26,7 +26,7 @@ When you know, at staging time, which kits an asset belongs in or which gap it c
 | `add_link`, `update_link`, `remove_link` | none: refused with a 422 naming `on_publish_not_allowed` |
 
 - **The targets must exist when you stage.** A kit must be live and a gap open, else the batch is a 422 `reference_not_found` and nothing is staged; the asset itself may be a create in the same batch. So create a new kit first (empty is fine: a kit with no members is not given to any agent) and then stage the ops that fill it.
-- **Scopes.** A kit action needs `context:write_kits`, a gap action `context:write_gaps`, and a `gap_open` with `kit_ids` needs both; without them the batch is a 403 `insufficient_scope` naming the scope. `coelevate stage` asks for those scopes itself when the ops carry such actions; the person must have granted them.
+- **Scopes.** A kit action needs `context:write_kits`, a gap action `context:write_gaps`, and a `gap_open` with `kit_ids` needs both; without them the batch is a 403 `insufficient_scope` naming the scope. The person must have granted them at sign-in; `whoami` lists the connection's `scopes`.
 - **Never send a `gap_open` `gap_id`.** The service mints it at stage (it comes back on the staged op) and refuses one you supply with 422 `invalid_context_op`. When you re-stage an op read back from a changeset, drop its `gap_open` `gap_id`.
 - **The action list is checked word by word.** An action with a misspelled or extra field is refused, never dropped. The op around it is more tolerant: an older service that does not know `on_publish` drops the field silently and fires nothing, so read the staged op back and check that its `on_publish` is there.
 - **At publish**, the repository applies the actions after the release is minted, gaps first so a `gap_open` with `kit_ids` is then held by those kits, with one new kit version per kit. When several ops on one asset carry actions on the same kit, the last one wins. An action whose target has gone (a retired kit, a closed gap, an asset retired in the same publish) is skipped with a reason and never fails the publish. The merge answer and the settled change request list each action as `publish_action_results`, `applied` or `skipped` with its `reason`; a `gap_open` held by kits reports once for the gap and once per kit. The kit journal records these writes as an automation, naming the release.
@@ -38,10 +38,10 @@ When you know, at staging time, which kits an asset belongs in or which gap it c
 
 Use a direct write for every kit change not tied to a publish: creating, describing, reordering, reverting or retiring a kit, adding a gap you just recorded, and repairing what the actions did not cover.
 
-1. **A kit can hold only assets that already exist.** An asset that is still only staged does not exist for a kit, and naming one is refused with 422 `reference_not_found`; attach a `kit_add` to its op instead. To check a publish, use `coelevate changeset --json` (nothing open, or your ops gone from it) and `coelevate read --asset-id <id> --json` for one asset you expect.
-2. **Take the ids from the service.** An asset keeps the id it was minted with when staged, so the stage responses give them. Re-check rather than trust memory: `coelevate search --query "<title>" --json` returns the published asset and its id.
+1. **A kit can hold only assets that already exist.** An asset that is still only staged does not exist for a kit, and naming one is refused with 422 `reference_not_found`; attach a `kit_add` to its op instead. To check a publish, use `changeset` (nothing open, or your ops gone from it) and `read` with the `asset_id` of one asset you expect.
+2. **Take the ids from the service.** An asset keeps the id it was minted with when staged, so the stage responses give them. Re-check rather than trust memory: `search` with its title returns the published asset and its id.
 3. **Create or update the kit**, naming members by id.
-4. **Read each kit back** with `coelevate read --kit-id <kit id> --json` and run the coverage checks (every need answered, remove-one, add-one) on what the service actually holds.
+4. **Read each kit back** with `read` and its `kit_id` and run the coverage checks (every need answered, remove-one, add-one) on what the service actually holds.
 
 ## Role follows the asset's type
 
@@ -51,52 +51,52 @@ A skill still reaches a tool only through its own `binds` link (a link op from t
 
 ## The writes
 
-Each verb is one request. Every write but `create` carries the kit `version` you read as `base_version`.
+Each write is one call of the `kit` tool, its `action` naming the verb. Every write but `create` carries the kit `version` you read as `base_version`.
 
-```bash
-coelevate kit create --body-file kit.json --json
-coelevate kit add-members --kit-id <kit id> --body '{"base_version": 1, "members": [{"asset_id": "<id>"}], "rationale": "why"}' --json
-coelevate kit remove-member --kit-id <kit id> --asset-id <id> --base-version 2 --json
-coelevate kit patch --kit-id <kit id> --body '{"base_version": 3, "description": "..."}' --json
-coelevate kit revert --kit-id <kit id> --body '{"base_version": 4, "to_version": 2}' --json
-coelevate kit retire --kit-id <kit id> --base-version 4 --json
-coelevate kit journal --kit-id <kit id> --json
-```
+| Write | `kit` with |
+|---|---|
+| Create | `action` `create`, `title` (the only required field), and optionally `description`, `tags`, `metadata`, the first members as `asset_ids`, and `rationale` |
+| Add members | `action` `add_members`, `kit_id`, `base_version`, `asset_ids`, `rationale` |
+| Take a member out | `action` `remove_member`, `kit_id`, `base_version`, `asset_id` |
+| Change its own fields | `action` `patch`, `kit_id`, `base_version` and any of `title`, `description`, `tags`, `metadata` |
+| Go back to an earlier version | `action` `revert`, `kit_id`, `base_version`, `to_version` (it appends that version as the next one) |
+| Retire it | `action` `retire`, `kit_id`, `base_version` |
 
-The body of `create` (`title` is the only required field):
+`journal` with the `kit_id` reads a kit's history. A `create` looks like this:
 
 ```json
 {
+  "action": "create",
   "title": "Handle a cancellation request",
   "description": "Use it when a client cancels or reschedules a booked session.",
   "tags": ["bookings"],
   "metadata": {"workflow": "cancellations"},
-  "members": [{"asset_id": "<id of a published page>"}, {"asset_id": "<id of a recorded gap>"}],
+  "asset_ids": ["<id of a published page>", "<id of a recorded gap>"],
   "rationale": "First kit for the cancellation workflow, from the needs map."
 }
 ```
 
-Leave `id` out (the service mints it) and leave `auto_maintain` at its default (off). Write the `description` as the situations the kit serves, in the words a person would use to ask for that work ("Use it when a client cancels"), never as a topic label.
+Leave the kit id out (the service mints it) and leave `auto_maintain` at its default (off). Write the `description` as the situations the kit serves, in the words a person would use to ask for that work ("Use it when a client cancels"), never as a topic label.
 
 Each write answers with the kit as it now stands, including its new `version`; use that as the next `base_version` rather than reading again.
 
 ## Concurrency: re-read, recompute, send again
 
-A kit that has moved since `base_version` is refused with **409 `kit_moved`** and nothing is written; a person may be editing the same kit. Read it again (`read --kit-id`), recompute your change against what is there now, and send it with the new version. Never retry the same body unchanged, and never overwrite a person's change: when your change and theirs disagree, theirs wins. An unknown kit id is a 404 `kit_not_found`, and so is reading a retired kit without a `version` (its stored versions stay readable with `version`). The client never sends a kit write twice by itself.
+A kit that has moved since `base_version` is refused with **409 `kit_moved`** and nothing is written; a person may be editing the same kit. Read it again (`read` with its `kit_id`), recompute your change against what is there now, and send it with the new version. Never retry the same body unchanged, and never overwrite a person's change: when your change and theirs disagree, theirs wins. An unknown kit id is a 404 `kit_not_found`, and so is reading a retired kit without a `version` (its stored versions stay readable with `version`). The `kit` tool never sends a write twice by itself.
 
 ## After every publish
 
 A publish changes a kit only through the actions its ops carried, so a kit can still be left naming something that no longer applies. After each publish that adds, retires or supersedes assets:
 
 1. Read `publish_action_results` first (on the merge answer, or on the settled change request): what is `applied` is done, and each `skipped` one, with its `reason`, is yours to repair. Then, for each kit that holds or should hold the published assets:
-2. `coelevate kits --json` lists the kits; `coelevate read --kit-id <kit id> --json` reads one. Its `ignored_members` lists every member the release could not serve, with a `reason`: `retired` (nothing replaced it), `superseded` (a recorded successor is served in its place; `successor_ids` names it) or `unpublished` (a pinned older release does not hold it yet).
+2. `kits` lists the kits; `read` with a `kit_id` reads one. Its `ignored_members` lists every member the release could not serve, with a `reason`: `retired` (nothing replaced it), `superseded` (a recorded successor is served in its place; `successor_ids` names it) or `unpublished` (a pinned older release does not hold it yet).
 3. **Superseded:** add the successor if the kit does not hold it, then remove the old member. Serving already follows the successor, so the kit is not broken in between, but the kit still names the old asset until you repair it.
 4. **Retired (an asset, or a gap that was closed):** remove the member, and check whether the need it served is now a gap to record.
-5. **New assets no action placed:** place each in the kits whose needs map it answers, using the needs map and the remove-one and add-one tests. The client has no listing of "assets in no kit", so work from the assets you or the human just published and from search.
-6. Give every write that takes a body a `rationale` that names the release or the change that prompted it (`remove-member` and `retire` carry only the version, so the journal records no rationale for them).
+5. **New assets no action placed:** place each in the kits whose needs map it answers, using the needs map and the remove-one and add-one tests. No tool lists "assets in no kit", so work from the assets you or the human just published and from search.
+6. Give every write that takes a body a `rationale` that names the release or the change that prompted it (`remove_member` and `retire` carry only the version, so the journal records no rationale for them).
 
 ## What this skill set cannot do
 
 - It cannot publish. A human publishes assets and, with them, the actions their ops carry; you write kits directly for the rest.
-- A kit write, and a kit action on a staged op, needs the `context:write_kits` scope on the API key; reading a kit or its journal needs `context:read`. A 403 on a kit write means the key lacks `context:write_kits`: tell the human, and do not look for another way.
+- A kit write, and a kit action on a staged op, needs the `context:write_kits` scope on the connection; reading a kit or its journal needs `context:read`. A 403 on a kit write means the key lacks `context:write_kits`: tell the human, and do not look for another way.
 - Through the Coelevate connector (claude.ai, Cowork), the `kit` tool makes the same direct writes (its `action` is `create`, `patch`, `add_members`, `remove_member`, `revert` or `retire`), with the same `base_version` rule, when the person granted `context:write_kits` at sign-in. Without that permission the connector offers no `kit` tool: tell the human, and do not look for another way.

@@ -10,7 +10,7 @@ Cut pages by what a task will ask, not by how the source files happen to be orga
 
 ## One concept per page
 
-- A few hundred words. If a page needs a table of contents, it is several pages; if you cannot say in one sentence what it answers, it holds more than one concept. This is good practice, not a limit. The limit is each field's `max_chars` in `coelevate asset-types --json`: a batch over it is refused with `asset_field_too_long`, with nothing cut.
+- A few hundred words. If a page needs a table of contents, it is several pages; if you cannot say in one sentence what it answers, it holds more than one concept. This is good practice, not a limit. The limit is each field's `max_chars` in `asset_types`: a batch over it is refused with `asset_field_too_long`, with nothing cut.
 - The `description` is not repeated in the body, so the body does not open by restating it.
 - Split a source table along the axis a task would query: one page per activity, level or topic, not one page per file.
 - Copy verbatim where exactness matters (graded lists, thresholds, descriptor tables, legal wording). Condense prose elsewhere.
