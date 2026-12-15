@@ -1,0 +1,98 @@
+{
+  "expected_release": 1,
+  "provenance": {
+    "rationale": "The 2026 handbook revision adds a fee waiver and drops the old cancellation policy.",
+    "sources": [
+      {
+        "kind": "external",
+        "title": "Studio Policies Handbook",
+        "file_code": "A01",
+        "location": "section 3, 2026 revision"
+      }
+    ]
+  },
+  "ops": [
+    {
+      "op": "upsert_asset",
+      "asset_type": "knowledge_page",
+      "base_version": 0,
+      "base_staged_op_id": null,
+      "change": "created",
+      "metadata": {
+        "last_updated": "2026-10-06T09:00:00Z",
+        "last_updated_by": "ai"
+      },
+      "rationale": "The revision states when the late cancellation fee is waived, which no page covered.",
+      "content": {
+        "title": "Late cancellation fee waivers",
+        "description": "When the late cancellation fee is waived: the first late cancellation of the year, and a documented illness. Use it when a client asks to have a late cancellation charge removed.",
+        "body": "The first late cancellation in a calendar year is waived without question. Any later one is waived only with a doctor's note received within seven days of the session. Every waiver is recorded on the client's booking history.\n",
+        "owner": "Studio manager",
+        "tags": [
+          "booking",
+          "fees"
+        ]
+      },
+      "on_publish": [
+        {
+          "action": "kit_add",
+          "kit_id": "<id of the kit Handle a cancellation request>"
+        },
+        {
+          "action": "gap_close",
+          "gap_id": "<id of the gap: no rule for waiving the late cancellation fee>"
+        }
+      ]
+    },
+    {
+      "op": "add_link",
+      "from_id": "<id of Booking policies>",
+      "predicate": "parent_of",
+      "to_id": "Late cancellation fee waivers",
+      "base_version": 0,
+      "base_staged_op_id": null
+    },
+    {
+      "op": "patch_asset",
+      "asset_id": "<id of Rescheduling instead of cancelling>",
+      "base_version": 1,
+      "base_staged_op_id": null,
+      "field": "tags",
+      "edit": {
+        "edit": "append",
+        "value": "cancellations"
+      },
+      "change": "updated",
+      "rationale": "A client who cancels is often better served by moving the session, so the cancellation workflow needs this page too.",
+      "on_publish": [
+        {
+          "action": "kit_add",
+          "kit_id": "<id of the kit Handle a cancellation request>"
+        }
+      ]
+    },
+    {
+      "op": "delete_asset",
+      "asset_id": "<id of Cancellation policy 2025>",
+      "base_version": 1,
+      "base_staged_op_id": null,
+      "change": "deleted",
+      "rationale": "Replaced by the 2026 revision; its group booking rule is not restated there.",
+      "on_publish": [
+        {
+          "action": "kit_remove",
+          "kit_id": "<id of the kit Handle a cancellation request>"
+        },
+        {
+          "action": "gap_open",
+          "title": "Partial cancellation of a group booking",
+          "kind": "missing_knowledge",
+          "detail": "The 2026 handbook does not say whether a group booking can be cancelled in part.",
+          "kit_ids": [
+            "<id of the kit Handle a cancellation request>"
+          ]
+        }
+      ]
+    }
+  ]
+}

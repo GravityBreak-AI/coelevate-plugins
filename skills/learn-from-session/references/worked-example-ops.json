@@ -1,0 +1,76 @@
+{
+  "expected_release": 1,
+  "provenance": {
+    "rationale": "Learnings from one finished coding session on the billing retry job.",
+    "sources": [
+      {
+        "kind": "external",
+        "title": "session <your session identifier> (<its date>): src/jobs/retry.py lines 40-62",
+        "file_code": "RT",
+        "location": "src/jobs/retry.py",
+        "retrieved_at": "2026-10-12T16:00:00Z"
+      },
+      {
+        "kind": "external",
+        "title": "session <your session identifier> (<its date>): test run after the fix",
+        "file_code": "TR",
+        "ref": "pytest tests/jobs -q",
+        "retrieved_at": "2026-10-12T16:00:00Z"
+      }
+    ]
+  },
+  "ops": [
+    {
+      "op": "patch_asset",
+      "asset_id": "<id of Billing retry policy>",
+      "base_version": 3,
+      "base_staged_op_id": null,
+      "field": "body",
+      "edit": {
+        "edit": "set_field",
+        "value": "Failed charges are retried three times, at 1, 6 and 24 hours. A retry never runs while a dispute is open on the invoice, because the payment provider rejects the charge.\n"
+      },
+      "change": "updated",
+      "rationale": "The page said four retries and omitted the dispute exception; the retry code and its test run, read in this session, show three retries and the exception."
+    },
+    {
+      "op": "upsert_asset",
+      "asset_type": "knowledge_page",
+      "base_version": 0,
+      "base_staged_op_id": null,
+      "change": "created",
+      "rationale": "Learned in this session and verified by a test: the job is idempotent only when the invoice id is the key; a fresh key double-charges, and this was hit twice.",
+      "sources": [
+        {
+          "kind": "external",
+          "title": "session <your session identifier> (<its date>): the double charge reproduced in tests/jobs/test_charge_key.py",
+          "file_code": "DC",
+          "location": "tests/jobs/test_charge_key.py",
+          "retrieved_at": "2026-10-12T16:00:00Z"
+        }
+      ],
+      "metadata": {
+        "last_updated": "2026-10-12T16:00:00Z",
+        "last_updated_by": "ai"
+      },
+      "content": {
+        "title": "Key billing retries on the invoice id",
+        "description": "The rule for keying a billing retry. Use it before changing how the retry job identifies a charge.",
+        "body": "Key every retry on the invoice id, never on a generated value, so a repeated run cannot charge twice.\n",
+        "owner": "Billing team",
+        "tags": [
+          "billing",
+          "retries"
+        ]
+      }
+    },
+    {
+      "op": "add_link",
+      "from_id": "<id of the Billing index page>",
+      "predicate": "parent_of",
+      "to_id": "Key billing retries on the invoice id",
+      "base_version": 0,
+      "base_staged_op_id": null
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "coelevate",
+  "version": "0.15.0",
+  "description": "Your Company Brain in Claude. Connects to your Coelevate project with a browser sign-in and nothing else to install: start each session from the kit that fits, turn documents into a reviewed knowledge base, propose what a session taught, and review what is waiting. Stage-only: a human publishes.",
+  "author": {
+    "name": "Coelevate"
+  },
+  "repository": "https://github.com/GravityBreak-AI/coelevate-plugins",
+  "license": "Apache-2.0",
+  "keywords": ["coelevate", "context", "knowledge-base", "agent-skills", "onboarding"]
+}

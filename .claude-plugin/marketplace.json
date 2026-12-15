@@ -1,0 +1,16 @@
+{
+  "name": "coelevate-plugins",
+  "owner": {
+    "name": "Coelevate"
+  },
+  "metadata": {
+    "description": "Coelevate plugins for coding agents: skills for the Coelevate Context Repository."
+  },
+  "plugins": [
+    {
+      "name": "coelevate",
+      "source": "./",
+      "description": "Your Company Brain in Claude. Connects to your Coelevate project with a browser sign-in and nothing else to install: start each session from the kit that fits, turn documents into a reviewed knowledge base, propose what a session taught, and review what is waiting. Stage-only: a human publishes."
+    }
+  ]
+}

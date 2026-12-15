@@ -1,0 +1,95 @@
+{
+  "expected_release": 1,
+  "provenance": {
+    "rationale": "Corrections after the handbook's 2026 revision.",
+    "sources": [
+      {
+        "kind": "external",
+        "title": "Studio Policies Handbook",
+        "file_code": "A01",
+        "location": "section 3, 2026 revision"
+      }
+    ]
+  },
+  "ops": [
+    {
+      "op": "patch_asset",
+      "asset_id": "<id of Late cancellation charges>",
+      "base_version": 1,
+      "base_staged_op_id": null,
+      "field": "tags",
+      "edit": {
+        "edit": "append",
+        "value": "refunds"
+      },
+      "change": "updated",
+      "rationale": "The revision adds a refund path."
+    },
+    {
+      "op": "patch_asset",
+      "asset_id": "<id of Late cancellation charges>",
+      "base_version": 1,
+      "base_staged_op_id": null,
+      "field": "description",
+      "edit": {
+        "edit": "set_field",
+        "value": "What a client owes when they cancel inside the late cancellation window, by session type, and when the first late cancellation of the year is waived. Use it when a client cancels or asks whether a cancellation is free."
+      },
+      "change": "updated",
+      "rationale": "Reworded so the description names the situation, not the topic."
+    },
+    {
+      "op": "patch_asset",
+      "asset_id": "<id of Late cancellation window>",
+      "base_version": 1,
+      "base_staged_op_id": null,
+      "field": "aliases",
+      "edit": {
+        "edit": "append",
+        "value": "cancellation deadline"
+      },
+      "change": "updated",
+      "rationale": "A query uses this alias for the same window."
+    },
+    {
+      "op": "upsert_asset",
+      "asset_id": "<id of Rescheduling instead of cancelling>",
+      "asset_type": "knowledge_page",
+      "base_version": 1,
+      "base_staged_op_id": null,
+      "change": "updated",
+      "metadata": {
+        "last_updated": "2026-10-06T09:00:00Z",
+        "last_updated_by": "ai"
+      },
+      "content": {
+        "title": "Rescheduling instead of cancelling",
+        "description": "How a client moves a booked session without being charged, and the limits on doing so. Use it when a client asks to change a time rather than cancel.",
+        "body": "A session can be moved twice, free of charge, if each request arrives outside the [[Late cancellation window]]. A third move counts as a cancellation and is charged under the late cancellation rules.\n",
+        "owner": "Studio manager",
+        "tags": [
+          "booking",
+          "rescheduling"
+        ]
+      },
+      "rationale": "Restated in full: every field is ours in this page, so a whole-object upsert is safe."
+    },
+    {
+      "op": "update_link",
+      "from_id": "<id of Booking policies>",
+      "predicate": "parent_of",
+      "to_id": "<id of Rescheduling instead of cancelling>",
+      "rank": 500,
+      "base_version": 1,
+      "base_staged_op_id": null
+    },
+    {
+      "op": "remove_link",
+      "from_id": "<id of Rescheduling instead of cancelling>",
+      "predicate": "references",
+      "to_id": "<id of Late cancellation window>",
+      "base_version": 1,
+      "base_staged_op_id": null
+    }
+  ]
+}

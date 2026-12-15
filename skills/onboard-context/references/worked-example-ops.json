@@ -1,0 +1,129 @@
+{
+  "expected_release": 0,
+  "provenance": {
+    "rationale": "First cut of the booking-policy context from the customer's handbook.",
+    "sources": [
+      {
+        "kind": "external",
+        "title": "Studio Policies Handbook",
+        "file_code": "A01",
+        "location": "section 3, Cancellations and rescheduling"
+      }
+    ]
+  },
+  "ops": [
+    {
+      "op": "upsert_asset",
+      "asset_type": "knowledge_entity",
+      "base_version": 0,
+      "base_staged_op_id": null,
+      "change": "created",
+      "content": {
+        "title": "Late cancellation window",
+        "kind": "concept",
+        "aliases": [
+          "late cancel",
+          "cancellation cut-off",
+          "24-hour rule"
+        ],
+        "description": "The period before an appointment in which a cancellation is charged: 24 hours for a standard session, 48 hours for a double session."
+      }
+    },
+    {
+      "op": "upsert_asset",
+      "asset_type": "knowledge_page",
+      "base_version": 0,
+      "base_staged_op_id": null,
+      "change": "created",
+      "metadata": {
+        "last_updated": "2026-10-05T09:00:00Z",
+        "last_updated_by": "ai"
+      },
+      "content": {
+        "title": "Booking policies",
+        "description": "Hub for the studio's booking rules. Open it to find which page answers a question about cancelling, rescheduling or paying for a missed session.",
+        "body": "# Booking policies\n\nThe rules a client meets between booking a session and attending it. Each rule has its own page:\n\n- what a client is charged for a late cancellation;\n- how to move a session instead of cancelling it.\n",
+        "owner": "Studio manager",
+        "tags": [
+          "index",
+          "booking"
+        ]
+      }
+    },
+    {
+      "op": "upsert_asset",
+      "asset_type": "knowledge_page",
+      "base_version": 0,
+      "base_staged_op_id": null,
+      "change": "created",
+      "metadata": {
+        "last_updated": "2026-10-05T09:00:00Z",
+        "last_updated_by": "ai"
+      },
+      "content": {
+        "title": "Late cancellation charges",
+        "description": "What a client owes when they cancel inside the late cancellation window, by session type. Use it when a client cancels or asks whether a cancellation is free.",
+        "body": "# Late cancellation charges\n\nA cancellation made inside the [[Late cancellation window]] is charged:\n\n| Session type | Window | Charge |\n|---|---|---|\n| Standard session | 24 hours | 50% of the session price |\n| Double session | 48 hours | 50% of the session price |\n| No-show | none | 100% of the session price |\n\nThe first late cancellation in a calendar year is waived. A cancellation outside the window is free.\n",
+        "owner": "Studio manager",
+        "tags": [
+          "booking",
+          "cancellation",
+          "pricing"
+        ]
+      }
+    },
+    {
+      "op": "upsert_asset",
+      "asset_type": "knowledge_page",
+      "base_version": 0,
+      "base_staged_op_id": null,
+      "change": "created",
+      "metadata": {
+        "last_updated": "2026-10-05T09:00:00Z",
+        "last_updated_by": "ai"
+      },
+      "content": {
+        "title": "Rescheduling instead of cancelling",
+        "description": "How a client moves a booked session without being charged, and the limits on doing so. Use it when a client asks to change a time rather than cancel.",
+        "body": "# Rescheduling instead of cancelling\n\nA session can be moved once, free of charge, if the request arrives outside the [[Late cancellation window]]. A second move counts as a cancellation and is charged under the late cancellation rules.\n",
+        "owner": "Studio manager",
+        "tags": [
+          "booking",
+          "rescheduling"
+        ]
+      }
+    },
+    {
+      "op": "add_link",
+      "from_id": "Booking policies",
+      "predicate": "parent_of",
+      "to_id": "Rescheduling instead of cancelling",
+      "base_version": 0,
+      "base_staged_op_id": null
+    },
+    {
+      "op": "add_link",
+      "from_id": "Booking policies",
+      "predicate": "parent_of",
+      "to_id": "Late cancellation charges",
+      "base_version": 0,
+      "base_staged_op_id": null
+    },
+    {
+      "op": "add_link",
+      "from_id": "Late cancellation charges",
+      "predicate": "references",
+      "to_id": "Late cancellation window",
+      "base_version": 0,
+      "base_staged_op_id": null
+    },
+    {
+      "op": "add_link",
+      "from_id": "Rescheduling instead of cancelling",
+      "predicate": "references",
+      "to_id": "Late cancellation window",
+      "base_version": 0,
+      "base_staged_op_id": null
+    }
+  ]
+}

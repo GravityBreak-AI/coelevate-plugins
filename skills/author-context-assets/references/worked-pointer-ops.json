@@ -1,0 +1,65 @@
+{
+  "expected_release": 0,
+  "provenance": {
+    "rationale": "The client list is live data kept in the studio's CRM: point to it, and compile only the policy about using it.",
+    "sources": [
+      {
+        "kind": "external",
+        "title": "Studio Operations Notes",
+        "file_code": "A02",
+        "location": "section 2, Client records"
+      }
+    ]
+  },
+  "ops": [
+    {
+      "op": "upsert_asset",
+      "asset_type": "pointer",
+      "base_version": 0,
+      "base_staged_op_id": null,
+      "change": "created",
+      "rationale": "Live operational data stays in its system of record; the choice is open for the reviewer.",
+      "content": {
+        "title": "Client list in the studio CRM",
+        "when_to_consult": "A client's contact details, membership status or booking history are needed to answer a question or to act on a booking.",
+        "targets": [
+          {
+            "system": "Studio CRM",
+            "ref": "clients",
+            "location": "Clients view, filtered by active membership"
+          }
+        ],
+        "instructions": "Look the client up by email address first; names are often shared between family members.\n\nThe membership status column is the one the front desk updates; the notes column is free text and may be out of date. Never copy client rows into the context; read them from the CRM when needed.\n"
+      }
+    },
+    {
+      "op": "upsert_asset",
+      "asset_type": "knowledge_page",
+      "base_version": 0,
+      "base_staged_op_id": null,
+      "change": "created",
+      "metadata": {
+        "last_updated": "2026-10-12T09:00:00Z",
+        "last_updated_by": "ai"
+      },
+      "content": {
+        "title": "Using client records",
+        "description": "The studio's rules for looking up and sharing client details. Use it before reading a client's record or passing it on.",
+        "body": "# Using client records\n\nClient details may be read only to serve that client's booking or membership. They are never forwarded to another client or pasted into messages in bulk.\n\nThe records themselves are in the studio CRM: see [[Client list in the studio CRM]] for where they live and how to look one up.\n",
+        "owner": "Studio manager",
+        "tags": [
+          "clients",
+          "privacy"
+        ]
+      }
+    },
+    {
+      "op": "add_link",
+      "from_id": "Using client records",
+      "predicate": "references",
+      "to_id": "Client list in the studio CRM",
+      "base_version": 0,
+      "base_staged_op_id": null
+    }
+  ]
+}

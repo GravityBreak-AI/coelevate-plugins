@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "coelevate": {
+      "type": "http",
+      "url": "https://api.coelevate.ai/mcp"
+    },
+    "coelevate-demo": {
+      "type": "http",
+      "url": "https://api.demo.coelevate.ai/mcp"
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "expected_release": 0,
+  "provenance": {
+    "rationale": "Second batch for a second handbook section, staged while the first is still awaiting review: it names round-one assets by their minted ids.",
+    "sources": [
+      {
+        "kind": "external",
+        "title": "Studio Policies Handbook",
+        "file_code": "A01",
+        "location": "section 4, Deposits"
+      }
+    ]
+  },
+  "ops": [
+    {
+      "op": "upsert_asset",
+      "asset_type": "knowledge_page",
+      "base_version": 0,
+      "base_staged_op_id": null,
+      "change": "created",
+      "metadata": {
+        "last_updated": "2026-10-06T09:00:00Z",
+        "last_updated_by": "ai"
+      },
+      "content": {
+        "title": "Booking deposits",
+        "description": "When a deposit is taken at booking and when it is refunded or kept. Use it when a client asks about paying ahead or about getting a deposit back.",
+        "body": "A deposit of 20% of the session price is taken at booking. It is refunded in full when the client cancels outside the [[Late cancellation window]] and kept when they cancel inside it.\n",
+        "owner": "Studio manager",
+        "tags": [
+          "booking",
+          "pricing"
+        ]
+      }
+    },
+    {
+      "op": "add_link",
+      "from_id": "<id of Booking policies>",
+      "predicate": "parent_of",
+      "to_id": "Booking deposits",
+      "base_version": 0,
+      "base_staged_op_id": null
+    },
+    {
+      "op": "add_link",
+      "from_id": "Booking deposits",
+      "predicate": "references",
+      "to_id": "<id of Late cancellation window>",
+      "base_version": 0,
+      "base_staged_op_id": null
+    }
+  ]
+}
