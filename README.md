@@ -1,11 +1,13 @@
 # coelevate-client
 
-Everything of Coelevate that runs on the customer's side: the Coelevate plugin for Claude with its skills, the `coelevate` skill for people who administer the platform, and the `coelevate` command-line client.
+Everything of Coelevate that runs on the customer's side: the Coelevate Company Brain extension for Claude (the `coelevate` plugin) with its skills, the `coelevate` skill for people who administer the platform, and the `coelevate` command-line client.
+
+The plugin is what you install to bring your Company Brain into Claude. If you administer the platform, you want the `coelevate` skill and the command line instead: see [Manage the platform](https://docs.coelevate.ai/manage-the-platform).
 
 | You want to | Install | Guide |
 |---|---|---|
-| work in Claude from your company's knowledge (the Company Brain) | the plugin: in the Claude app, **Customize**, **Plugins**, **Add marketplace**, `GravityBreak-AI/coelevate-plugins`, then sign in to its `coelevate` connector | https://docs.coelevate.ai/getting-started |
-| set up, operate and automate the platform | one skill, `npx skills add https://plugins.coelevate.ai/coelevate.zip`, and the command line | https://docs.coelevate.ai/run-the-platform |
+| work in Claude from your company's knowledge (the Company Brain) | the Company Brain extension (the `coelevate` plugin): in the Claude app, **Customize**, **Plugins**, **Add marketplace**, `GravityBreak-AI/coelevate-plugins`, then sign in to its `coelevate` connector | https://docs.coelevate.ai/use-your-company-brain |
+| set up, operate and automate the platform | one skill, `npx skills add https://plugins.coelevate.ai/coelevate.zip`, and the command line | https://docs.coelevate.ai/manage-the-platform |
 
 The skills teach a coding agent to turn a customer's documents into a well-formed context repository, to start every session on the right project and kit, to write and review context changes, and to bind a repository to a project. **Staging is the default for assets**: the agent proposes changes through the plugin's connector (or the command-line client, where the connector cannot be used) and a person reviews and publishes in the Workspace. An agent merges only with a credential a person granted `context:review_assets`, off by default, after that person said yes to a summary of a named revision. A kit is the one thing the agent writes directly, after the assets it holds are published, and it keeps the kits right after every release.
 
@@ -45,7 +47,7 @@ The five public routes, none of which needs a GitHub account or access to this r
 | the Claude Code plugin, from the archive marketplace | Claude Code: the connector, every skill and the session hooks | `claude plugin marketplace add https://plugins.coelevate.ai/marketplace.json` then `claude plugin install coelevate@coelevate-plugins` |
 | every skill, as one zip | any other agent (Cursor, Codex, Gemini CLI) or Claude Code without the plugin | `npx skills add https://plugins.coelevate.ai/coelevate-skills.zip` |
 | the `start-session` skill alone, as a zip | an agent that only needs the front door | `npx skills add https://plugins.coelevate.ai/start-session.zip` |
-| the `coelevate` skill for administering the platform, as a zip | people who run the platform; it is not part of the plugin | `npx skills add https://plugins.coelevate.ai/coelevate.zip` |
+| the `coelevate` skill for administering the platform, as a zip | people who manage the platform; it is not part of the plugin | `npx skills add https://plugins.coelevate.ai/coelevate.zip` |
 
 The files on `plugins.coelevate.ai` are the current release (see [Channels](#channels)). The sections below give the detail of each route.
 
