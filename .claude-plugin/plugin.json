@@ -1,6 +1,6 @@
 {
   "name": "coelevate",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "description": "Your Company Brain in Claude. Connects to your Coelevate project with a browser sign-in and nothing else to install: start each session from the kit that fits, turn documents into a reviewed knowledge base, propose what a session taught, and review what is waiting. Stage-only: a human publishes.",
   "author": {
     "name": "Coelevate"

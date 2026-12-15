@@ -29,7 +29,7 @@ The skills live once, in `skills/`, and the Claude Code plugin points at them.
 In Claude, install the plugin ([below](#install-on-claude-code)) and sign in to its connector: there is no client to install. For administration, scripts, CI, or an agent that cannot use the connector, install the client, which can set up the rest. In the folder you work in:
 
 ```bash
-uv tool install coelevate-cli==0.12.0
+uv tool install coelevate-cli==0.13.0
 coelevate init
 ```
 
@@ -41,7 +41,7 @@ The five public routes, none of which needs a GitHub account or access to this r
 
 | What | Who it is for | Install |
 |---|---|---|
-| the `coelevate` client, from PyPI | administration, scripts, CI, and agents that cannot use the connector | `uv tool install coelevate-cli==0.12.0` (or, with nothing installed, `uvx --from coelevate-cli==0.12.0 coelevate --help`) |
+| the `coelevate` client, from PyPI | administration, scripts, CI, and agents that cannot use the connector | `uv tool install coelevate-cli==0.13.0` (or, with nothing installed, `uvx --from coelevate-cli==0.13.0 coelevate --help`) |
 | the Claude Code plugin, from the archive marketplace | Claude Code: the connector, every skill and the session hooks | `claude plugin marketplace add https://plugins.coelevate.ai/marketplace.json` then `claude plugin install coelevate@coelevate-plugins` |
 | every skill, as one zip | any other agent (Cursor, Codex, Gemini CLI) or Claude Code without the plugin | `npx skills add https://plugins.coelevate.ai/coelevate-skills.zip` |
 | the `start-session` skill alone, as a zip | an agent that only needs the front door | `npx skills add https://plugins.coelevate.ai/start-session.zip` |
@@ -117,11 +117,11 @@ Installed this way there is no session-start hook, so `start-session` checks rea
 
 ## Install the command-line client
 
-The client is the administration tool, and the skills' fallback where the connector cannot be used. It comes from the `coelevate-cli` package on PyPI, pinned to version 0.12.0. The package is public on PyPI.
+The client is the administration tool, and the skills' fallback where the connector cannot be used. It comes from the `coelevate-cli` package on PyPI, pinned to version 0.13.0. The package is public on PyPI.
 
-Install it once with `uv tool install coelevate-cli==0.12.0`, then check it with `coelevate --version`. If `uv` warns that its tool directory is not on your PATH, run `uv tool update-shell` and open a new shell.
+Install it once with `uv tool install coelevate-cli==0.13.0`, then check it with `coelevate --version`. If `uv` warns that its tool directory is not on your PATH, run `uv tool update-shell` and open a new shell.
 
-Without an install, `uvx --from coelevate-cli==0.12.0 coelevate --help` runs the pinned client once and puts nothing on your PATH. The skills and the session-start hook fall back to that form when `coelevate` is not on PATH and `uvx` is. The package and its command have different names, so `--from` is required.
+Without an install, `uvx --from coelevate-cli==0.13.0 coelevate --help` runs the pinned client once and puts nothing on your PATH. The skills and the session-start hook fall back to that form when `coelevate` is not on PATH and `uvx` is. The package and its command have different names, so `--from` is required.
 
 Without uv, install it first: `curl -LsSf https://astral.sh/uv/install.sh | sh` (see https://docs.astral.sh/uv/getting-started/installation/ for Windows and other methods).
 
