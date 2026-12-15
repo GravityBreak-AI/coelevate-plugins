@@ -58,7 +58,7 @@ DEFAULT_CLIENT = "coelevate"
 # The client release every skill names: the one place its version lives (the skills' install lines are checked
 # against it). Without the client on PATH the hook runs this release through `uvx`, which needs only uv. The
 # package and its command have different names, so `uvx` needs `--from`.
-PINNED_CLIENT = "coelevate-cli==0.13.0"
+PINNED_CLIENT = "coelevate-cli==0.14.0"
 WHOAMI_TIMEOUT_SECONDS = 12
 # Set when the hook's own pinned fallback through `uvx` answered: only then has the pinned release actually run, so
 # only then is its version shown; a `uvx` command chosen through `COELEVATE_CLI` is the person's and may pin anything.
