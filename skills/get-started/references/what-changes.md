@@ -4,7 +4,7 @@ Pick from this list only what is true for this setup, and say it in plain words,
 
 | What | True when | How to say it, roughly |
 |---|---|---|
-| The session starts connected to the project | the Claude Code plugin is installed | At each session start the plugin tells the agent which project this folder is bound to, and the agent confirms it with the connector before picking a kit. Without it, a session starts from the repository alone. |
+| The session starts connected to the project | the Claude Code plugin is installed | At each session start the plugin tells the agent which project this folder is bound to, and the agent checks it against the connector's `whoami` before picking a kit; with no binding, the agent states the project the connector reaches in one line and asks nothing. Without it, a session starts from the repository alone. |
 | The context that fits the request | the project holds at least one kit | For each request the agent picks the kit that fits and reads its skills (how you do this job), rules, memories, pages and pointers (where the live data is), instead of inferring them from the code or asking you again. |
 | You see what it used | always | When a kit shaped the work, the agent says which assets it relied on and what each changed, and says when something the task needed was missing. |
 | What a session learns is kept, after review | the sign-in can stage (`context:write_assets`) | At the end of a piece of work the agent can propose what it learned (a correction, a procedure, a fact) as staged changes. A person reviews them; once published, later sessions start from them. |

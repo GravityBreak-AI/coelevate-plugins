@@ -28,4 +28,4 @@ This skill only reads. It never decides or merges; that is merge-change-request,
 
 ## Which project
 
-No tool takes a project id: the connection reaches one project. Before you write anything, state that project (`whoami`), confirm it with the human, and stop on a mismatch with the repository's binding: when the session has a folder, read the nearest `.coelevate.json` in or above it yourself and compare its `project` with `whoami`.
+No tool takes a project id: the connection reaches one project. Before you write anything, state that project (`whoami`) in one line, and stop on a mismatch with an expected project (a project the person named, or the repository's binding): when the session has a folder, read the nearest `.coelevate.json` in or above it yourself and compare its `project` with `whoami`.

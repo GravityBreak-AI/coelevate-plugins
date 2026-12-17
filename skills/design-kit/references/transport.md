@@ -20,4 +20,4 @@ A tool answers with JSON, and a refusal carries the service's status and reason 
 | One asset with its links (a skill's tools, a pointer's tool, a kit's members) | `read` with `asset_id` |
 | What is already staged, so the design does not collide with it | `changeset` |
 
-Nothing here stages an op: staging belongs to onboard-context and author-context-assets. No tool takes a project id: the connection reaches one project. Before you write anything, state that project (`whoami`), confirm it with the human, and stop on a mismatch with the repository's binding: when the session has a folder, read the nearest `.coelevate.json` in or above it yourself and compare its `project` with `whoami`.
+Nothing here stages an op: staging belongs to onboard-context and author-context-assets. No tool takes a project id: the connection reaches one project. Before you write anything, state that project (`whoami`) in one line, and stop on a mismatch with an expected project (a project the person named, or the repository's binding): when the session has a folder, read the nearest `.coelevate.json` in or above it yourself and compare its `project` with `whoami`.

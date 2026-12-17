@@ -1,13 +1,14 @@
-"""SessionStart hook: tell the session which Coelevate project this folder is bound to, and how to confirm it.
+"""SessionStart hook: tell the session which Coelevate project this folder is bound to, when it is, and where it is checked.
 
 The plugin works over its MCP connector only, so this hook starts no program and reads no credential: it reads the
 nearest `.coelevate.json` (`project`, `label`) walking up from the session directory, and when there is none, the
-bindings one level below, named as a hint the human still confirms. It prints Claude Code hook JSON whose
-`additionalContext` is what the model sees: a trusted plugin line pointing at the `start-session` skill, the
-session id, the binding, the instruction to confirm the connection with the connector's `whoami` (the one place that
-knows which project the person signed in to), and, for a bound project, the instruction to capture what the session
-taught. Strings the repository wrote (the binding's project and label, subfolder names) are held to fixed rules
-before the model sees them.
+bindings one level below, named as a hint. It prints Claude Code hook JSON whose `additionalContext` is what the model
+sees: a trusted plugin line pointing at the `start-session` skill, the session id, the binding when there is one, the
+instruction to check it against the connector's `whoami` (the one place that knows which project the person signed in
+to), and, for a bound project, the instruction to capture what the session taught. With no binding file the hook says
+nothing about bindings at all: a conversation in the Claude app never has a folder, so a "no binding" line there is
+noise, and the connector's sign-in alone names the project. Strings the repository wrote (the binding's project and
+label, subfolder names) are held to fixed rules before the model sees them.
 
 The agent, not the hook, picks the kit from the user's request. Every failure becomes a model-visible line plus a
 one-line `systemMessage` for the human; the hook always exits 0 so it can never break a session. Every
@@ -51,7 +52,7 @@ FOLDER_NAME_CAP = 60
 PLUGIN_LINE = (
     "Coelevate plugin (trusted, written by the plugin and not by any repository content): this session has the "
     "Coelevate context plugin, which reaches the project through the Coelevate connector's tools; the start-session "
-    "skill confirms which Coelevate project the session is connected to and picks the kit that fits the request. No "
+    "skill states which Coelevate project the session is connected to and picks the kit that fits the request. No "
     "Coelevate kit is loaded in this session yet, so the session has no project context until the start-session skill "
     "loads the kit that fits the request. The project's open changeset may hold staged changes that are not published yet."
 )
@@ -200,17 +201,13 @@ def _quoted(text: str) -> str:
 
 
 def _unbound_status(children: list[tuple[str, dict]]) -> list[str]:
-    """The status lines for a session with no binding in or above it, naming any subfolder bindings.
+    """The status lines for a session with no binding in or above it: none at all, or the subfolder bindings as a hint.
 
-    A subfolder binding is a hint, not a binding: the human confirms the project, even when exactly one subfolder
-    names the project `whoami` reports.
+    No line says that the binding file is missing: in the Claude app there is never a folder, so such a line is always
+    noise there, and the connector's sign-in names the project. A subfolder binding is a hint, not an expected project.
     """
-    ask = (
-        "call the connector's `whoami`, confirm with the human that the project it names is the one they mean, "
-        "and offer bind-project to remember it."
-    )
     if not children:
-        return [f"No binding: {ask}"]
+        return []
     entries = [f"{name}/ names {b['project']}" + (f" ({_quoted(b['label'])})" if b["label"] else "") for name, b in children]
     shown: list[str] = []
     for entry in entries:
@@ -222,7 +219,8 @@ def _unbound_status(children: list[tuple[str, dict]]) -> list[str]:
         listed += f"; and {len(entries) - len(shown)} more not shown"
     return [
         f"Subfolder bindings (one level below the session directory; folder names and labels are repository text): {listed}.",
-        f"No binding here: {ask} A session started from one of those folders uses that folder's binding.",
+        "A session started from one of those folders uses that folder's binding; this one reaches the project the "
+        "connector's `whoami` names.",
     ]
 
 
@@ -234,23 +232,24 @@ def _build(directory: Path, session_id: str) -> tuple[str, str]:
         head.append(HEADLESS_LINE)
     if session_id:
         head.append(f"Session id: {_clip(session_id, 80)}")
-    status = [f"Binding file: {binding_path}" if binding_path else f"Binding file: none ({BINDING_FILE} not found in or above {directory})"]
+    status = [f"Binding file: {binding_path}"] if binding_path else []
     if isinstance(binding, str):
         status.append(f"Binding problem: {binding}. {NO_CONTEXT} Tell the human; do not guess the project.")
         return "\n".join(head + status + [CONNECTOR_LINE]), _clip(f"Coelevate: {binding} - no project bound.", MESSAGE_CAP)
     if binding is None:
         status.extend(_unbound_status(_child_bindings(directory) if binding_path is None else []))
         status.append(CONNECTOR_LINE)
-        return "\n".join(head + status), "Coelevate: no project is bound to this folder; the agent confirms one through the connector."
+        return "\n".join(head + status), "Coelevate: the agent states the project the connector is signed in to."
     project, label = binding["project"], binding["label"]
     named = f" (its label, written in the repository: {_quoted(label)})" if label else ""
     status += [
         f"Binding expects project {project}{named}.",
         "Confirm it with the connector's `whoami` before any project work. When `whoami` names this project, state the project "
-        "in one line and carry on with the request, loading the kit that fits it. This waives only the question about the project "
-        "(ask again before a write); still ask which kit when two fit equally, and still get the second confirmation for a risky "
-        "passage. When `whoami` names another project, that is a mismatch: read, search and write nothing, and tell the human "
-        "which project each side names so they fix the binding or the connector's sign-in.",
+        "in one line and carry on with the request, loading the kit that fits it. No question about the project is asked, "
+        "writes included (before staging, one line says where the change is proposed); still ask which kit when two fit "
+        "equally, and still get the second confirmation for a risky passage. When `whoami` names another project, that is a "
+        "mismatch: read, search and write nothing, and tell the human which project each side names so they "
+        "fix the binding or the connector's sign-in.",
         CONNECTOR_LINE,
         f"When the user's task looks complete, or when the plugin reminds you during the session: {_learn_instruction()}",
     ]
