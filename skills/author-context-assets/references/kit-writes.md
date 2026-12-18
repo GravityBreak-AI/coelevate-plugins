@@ -21,9 +21,9 @@ When you know, at staging time, which kits an asset belongs in or which gap it c
 
 | Op | Actions it may carry |
 |---|---|
-| `upsert_asset`, `patch_asset` | all four |
+| `upsert_asset`, `update_asset` | all four |
 | `delete_asset` | `kit_remove` and `gap_open` (a retired asset cannot join a kit or cover a gap) |
-| `add_link`, `update_link`, `remove_link` | none: refused with a 422 naming `on_publish_not_allowed` |
+| `create_link`, `update_link`, `delete_link` | none: refused with a 422 naming `on_publish_not_allowed` |
 
 - **The targets must exist when you stage.** A kit must be live and a gap open, else the batch is a 422 `reference_not_found` and nothing is staged; the asset itself may be a create in the same batch. So create a new kit first (empty is fine: a kit with no members is not given to any agent) and then stage the ops that fill it.
 - **Scopes.** A kit action needs `context:write_kits`, a gap action `context:write_gaps`, and a `gap_open` with `kit_ids` needs both; without them the batch is a 403 `insufficient_scope` naming the scope. The person must have granted them at sign-in; `whoami` lists the connection's `scopes`.

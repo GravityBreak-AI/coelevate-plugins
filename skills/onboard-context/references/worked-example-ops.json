@@ -94,7 +94,7 @@
       }
     },
     {
-      "op": "add_link",
+      "op": "create_link",
       "from_id": "Booking policies",
       "predicate": "parent_of",
       "to_id": "Rescheduling instead of cancelling",
@@ -102,7 +102,7 @@
       "base_staged_op_id": null
     },
     {
-      "op": "add_link",
+      "op": "create_link",
       "from_id": "Booking policies",
       "predicate": "parent_of",
       "to_id": "Late cancellation charges",
@@ -110,7 +110,7 @@
       "base_staged_op_id": null
     },
     {
-      "op": "add_link",
+      "op": "create_link",
       "from_id": "Late cancellation charges",
       "predicate": "references",
       "to_id": "Late cancellation window",
@@ -118,7 +118,7 @@
       "base_staged_op_id": null
     },
     {
-      "op": "add_link",
+      "op": "create_link",
       "from_id": "Rescheduling instead of cancelling",
       "predicate": "references",
       "to_id": "Late cancellation window",

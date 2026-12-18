@@ -45,7 +45,7 @@
       ]
     },
     {
-      "op": "add_link",
+      "op": "create_link",
       "from_id": "<id of Booking policies>",
       "predicate": "parent_of",
       "to_id": "Late cancellation fee waivers",
@@ -53,7 +53,7 @@
       "base_staged_op_id": null
     },
     {
-      "op": "patch_asset",
+      "op": "update_asset",
       "asset_id": "<id of Rescheduling instead of cancelling>",
       "base_version": 1,
       "base_staged_op_id": null,

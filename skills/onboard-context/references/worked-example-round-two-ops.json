@@ -34,7 +34,7 @@
       }
     },
     {
-      "op": "add_link",
+      "op": "create_link",
       "from_id": "<id of Booking policies>",
       "predicate": "parent_of",
       "to_id": "Booking deposits",
@@ -42,7 +42,7 @@
       "base_staged_op_id": null
     },
     {
-      "op": "add_link",
+      "op": "create_link",
       "from_id": "Booking deposits",
       "predicate": "references",
       "to_id": "<id of Late cancellation window>",

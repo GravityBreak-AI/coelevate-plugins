@@ -54,7 +54,7 @@
       }
     },
     {
-      "op": "add_link",
+      "op": "create_link",
       "from_id": "Using client records",
       "predicate": "references",
       "to_id": "Client list in the studio CRM",

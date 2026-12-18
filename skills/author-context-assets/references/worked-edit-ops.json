@@ -13,7 +13,7 @@
   },
   "ops": [
     {
-      "op": "patch_asset",
+      "op": "update_asset",
       "asset_id": "<id of Late cancellation charges>",
       "base_version": 1,
       "base_staged_op_id": null,
@@ -26,7 +26,7 @@
       "rationale": "The revision adds a refund path."
     },
     {
-      "op": "patch_asset",
+      "op": "update_asset",
       "asset_id": "<id of Late cancellation charges>",
       "base_version": 1,
       "base_staged_op_id": null,
@@ -39,7 +39,7 @@
       "rationale": "Reworded so the description names the situation, not the topic."
     },
     {
-      "op": "patch_asset",
+      "op": "update_asset",
       "asset_id": "<id of Late cancellation window>",
       "base_version": 1,
       "base_staged_op_id": null,
@@ -84,7 +84,7 @@
       "base_staged_op_id": null
     },
     {
-      "op": "remove_link",
+      "op": "delete_link",
       "from_id": "<id of Rescheduling instead of cancelling>",
       "predicate": "references",
       "to_id": "<id of Late cancellation window>",

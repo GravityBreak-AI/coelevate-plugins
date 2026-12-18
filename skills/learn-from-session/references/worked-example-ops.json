@@ -21,7 +21,7 @@
   },
   "ops": [
     {
-      "op": "patch_asset",
+      "op": "update_asset",
       "asset_id": "<id of Billing retry policy>",
       "base_version": 3,
       "base_staged_op_id": null,
@@ -65,7 +65,7 @@
       }
     },
     {
-      "op": "add_link",
+      "op": "create_link",
       "from_id": "<id of the Billing index page>",
       "predicate": "parent_of",
       "to_id": "Key billing retries on the invoice id",
