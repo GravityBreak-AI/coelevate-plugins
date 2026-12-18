@@ -7,7 +7,12 @@ anything, and the agent is told not to either. The Claude desktop and web apps s
 the notice matters in Claude Code.
 
 Standard library only, and no program is started: the installed plugin (its own `plugin.json`) is compared with the
-current release, read from the stable marketplace file the person already installs from.
+current release, read from the public repository the person installs from, GravityBreak-AI/coelevate-plugins. Its
+`main` only ever moves to a stable release, one commit tagged `coelevate--v<version>` (scripts/mirror_release.py refuses
+an older one), so the `plugin.json` on `main` names the newest tag. That one raw file is read rather than the GitHub
+API's tag list: raw files are served from a cache with no per-address API quota (60 unauthenticated calls an hour,
+shared by everyone behind one address), need no header, and are already in release order, with no tag paging or sorting.
+Until the next release, a failed read falls back to the stable marketplace file on plugins.coelevate.ai.
 
 Bounds, because this runs on every session start and is worth less than the session: at most one network check a
 day, claimed in the cache file before the request goes out so a failed or hung check is not retried on the next
@@ -37,9 +42,13 @@ import time
 from pathlib import Path
 
 OPT_OUT = "COELEVATE_NO_UPDATE_CHECK"
-# A marketplace the user already reads, so no extra file to publish: each release rewrites it to name that release's
-# zip. Only the stable one is read: a build of main sorts ahead of its release, and hearing about every commit is not
-# what the latest channel is for, so its users hear about the next release, which a marketplace update moves them past.
+# The release the person's marketplace serves: the manifest on the public mirror's `main` (see the module docstring).
+# Only stable releases reach it: a build of main sorts ahead of its release, and hearing about every commit is not what
+# the latest channel is for, so its users hear about the next release, which a marketplace update moves them past.
+MIRROR_MANIFEST_URL = "https://raw.githubusercontent.com/GravityBreak-AI/coelevate-plugins/main/.claude-plugin/plugin.json"
+# TEMPORARY, for one release: the stable marketplace file the check read before the mirror, tried only when the mirror
+# cannot be read (an outage, a rate limit). Remove it, with `published_version`, in the release after the one that ships
+# the mirror read.
 MARKETPLACE_URL = "https://plugins.coelevate.ai/marketplace.json"
 MARKETPLACE_NAME = "coelevate-plugins"
 PLUGIN_NAME = "coelevate"
@@ -86,8 +95,20 @@ def _behind(installed: object, target: object) -> bool:
     return have[0] < want[0] or (have[0] == want[0] and have[1] and not want[1])
 
 
+def mirrored_version(reply: bytes) -> str | None:
+    """The release the mirror's `plugin.json` states, or None for anything but this plugin at a plain `x.y.z`."""
+    try:
+        manifest = json.loads(reply)
+    except ValueError:
+        return None
+    if not isinstance(manifest, dict) or manifest.get("name") != PLUGIN_NAME:
+        return None
+    return plain_version(manifest.get("version"))
+
+
 def published_version(reply: bytes) -> str | None:
-    """The release a marketplace file names, or None for anything but this plugin's archive of a plain release."""
+    """TEMPORARY (the fallback, see MARKETPLACE_URL). The release a marketplace file names, or None for anything but this
+    plugin's archive of a plain release."""
     try:
         plugins = json.loads(reply)["plugins"]
         (entry,) = [p for p in plugins if p["name"] == PLUGIN_NAME]
@@ -136,12 +157,24 @@ def _fresh(cache: dict, now: float) -> bool:
     return 0 <= now - checked_at < CHECK_INTERVAL_SECONDS  # a stamp from the future is a clock change, not a check
 
 
-def _fetch_published() -> str | None:
+def _read(url: str, parse, deadline: float) -> str | None:
+    """`parse` of what `url` answers, or None on any failure, held to what is left of the budget."""
     # Imported here because it pulls in ssl and http: a session start with a fresh cache never pays for them.
     import urllib.request
 
-    with urllib.request.urlopen(MARKETPLACE_URL, timeout=BUDGET_SECONDS) as reply:
-        return published_version(reply.read(MAX_REPLY_BYTES))
+    left = deadline - time.monotonic()
+    if left <= 0:
+        return None
+    try:
+        with urllib.request.urlopen(url, timeout=left) as reply:
+            return parse(reply.read(MAX_REPLY_BYTES))
+    except Exception:  # no network, a refusal, a rate limit (403 or 429): the same as no answer
+        return None
+
+
+def _fetch_published(deadline: float) -> str | None:
+    """The newest release: from the public mirror, else (TEMPORARY, one release) from the marketplace file."""
+    return _read(MIRROR_MANIFEST_URL, mirrored_version, deadline) or _read(MARKETPLACE_URL, published_version, deadline)
 
 
 def plain_version(value: object) -> str | None:
@@ -235,7 +268,7 @@ class UpdateCheck:
         try:
             if _fresh(cache, now) or not _claim_once(FETCH_PREFIX, now) or not _write_cache(cache_file, now, cache.get("latest")):
                 return  # answered from the cache, by another session's claim too; or the check could not be recorded
-            found = _fetch_published()
+            found = _fetch_published(self._deadline)
             if found:
                 _write_cache(cache_file, now, found)
             self._published = found

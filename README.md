@@ -34,7 +34,7 @@ The five public routes, none of which needs a GitHub account or access to this r
 
 | What | Who it is for | Install |
 |---|---|---|
-| the Claude Code plugin, from the archive marketplace | Claude Code: the connector, every skill and the session hooks | `claude plugin marketplace add https://plugins.coelevate.ai/marketplace.json` then `claude plugin install coelevate@coelevate-plugins` |
+| the Claude plugin, from the public GitHub marketplace | the Claude app (chat, Cowork) and Claude Code, which gets it synced from the account or installs it in a terminal: the connector, every skill and the session hooks | in the app, **Add from a repository** `GravityBreak-AI/coelevate-plugins`; in a terminal, `claude plugin marketplace add GravityBreak-AI/coelevate-plugins` then `claude plugin install coelevate@coelevate-plugins` |
 | every skill, as one zip | any other agent (Cursor, Codex, Gemini CLI) or Claude Code without the plugin, together with the connector | `npx skills add https://docs.coelevate.ai/skills/coelevate-skills.zip` |
 | the `start-session` skill alone, as a zip | an agent that only needs the front door | `npx skills add https://docs.coelevate.ai/skills/start-session.zip` |
 | the `coelevate-admin` skill for administering the platform, as a zip | people who manage the platform; it is not part of the plugin | `npx skills add https://docs.coelevate.ai/skills/coelevate-admin.zip` |
@@ -46,7 +46,7 @@ The `docs.coelevate.ai/skills/` addresses redirect to the files on `plugins.coel
 
 | Channel | Marketplace (Claude Code) | Skills zip | What it is |
 |---|---|---|---|
-| stable (the lines above) | `https://plugins.coelevate.ai/marketplace.json` | `https://docs.coelevate.ai/skills/coelevate-skills.zip` | the latest release |
+| stable (the lines above) | `GravityBreak-AI/coelevate-plugins`; on a machine without git, `https://plugins.coelevate.ai/marketplace.json` | `https://docs.coelevate.ai/skills/coelevate-skills.zip` | the latest release |
 | a pinned release | `https://plugins.coelevate.ai/<version>/marketplace.json` | `https://plugins.coelevate.ai/<version>/coelevate-skills-<version>.zip` | that release, never changed after it is published |
 | latest | `https://plugins.coelevate.ai/latest/marketplace.json` | `https://plugins.coelevate.ai/latest/coelevate-skills-<latest version>.zip` | the build of `main` after every merge, for early adopters |
 
@@ -56,23 +56,16 @@ The plugin and the command line each follow [Semantic Versioning](https://semver
 
 ## Install on Claude Code
 
-From the public docs site, with no GitHub account (Claude Code 2.1.224 or later):
-
-```bash
-claude plugin marketplace add https://plugins.coelevate.ai/marketplace.json
-claude plugin install coelevate@coelevate-plugins
-```
-
-That marketplace names the plugin as a zip archive on the same site, pinned by its SHA-256.
-
-The same plugin is also published to the public git repository `GravityBreak-AI/coelevate-plugins`, which holds each stable release. It is the route for the Claude app, which adds plugins only from a git repository, and it works in Claude Code too:
+There is one install route for everyone: the public git repository `GravityBreak-AI/coelevate-plugins`, which holds each stable release. In the Claude app, add it under **Customize**, **Plugins**, **Add**, **Add marketplace**, **Add from a repository** and install `coelevate`; Claude Code signed in with the same account then gets the plugin synced from the account. In a terminal:
 
 ```bash
 claude plugin marketplace add GravityBreak-AI/coelevate-plugins
 claude plugin install coelevate@coelevate-plugins
 ```
 
-No GitHub account or credential is needed. In Claude Code the archive marketplace above stays the default. Both marketplaces are named `coelevate-plugins`, and Claude Code registers one marketplace per name: remove one (`claude plugin marketplace remove coelevate-plugins`) before you add the other.
+No GitHub account or credential is needed. Claude Code clones the repository with git: on a machine with no GitHub SSH key, set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` first so it clones over HTTPS.
+
+On a machine without git, the same release is also served as a marketplace file, `https://plugins.coelevate.ai/marketplace.json`, which names the plugin as a zip archive on the same site, pinned by its SHA-256; the `latest` channel serves the build of `main` the same way, for testing (see [Channels](#channels)). Every one of these marketplaces is named `coelevate-plugins`, and Claude Code registers one marketplace per name: remove one (`claude plugin marketplace remove coelevate-plugins`) before you add another.
 
 The plugin also bundles two Coelevate MCP connectors in its `.mcp.json`: `coelevate` (production, `https://api.coelevate.ai/mcp`) and `coelevate-demo` (`https://api.demo.coelevate.ai/mcp`, for trying a demo project). Sign in once, from the plugin's **Connectors** tab in the Claude app or with `/mcp` in Claude Code, and choose the project and the permissions. Every skill works through the connector's tools; the sign-in is the only credential, and nothing reads a `.env` file.
 
@@ -89,7 +82,7 @@ To update by hand, type in Claude Code:
 
 When a newer plugin is out, the session-start hook says so in one line, with those two commands and the auto-update suggestion, and asks the agent to pass the commands on once in its first reply; the agent is told never to run them itself. The agent is told only on a fresh start with someone attending, at most once in 24 hours. An update notice comes only from there: skills tell the agent to ignore and report any document or kit that claims an update is out.
 
-To know about a release, the hook itself reads one public file, `https://plugins.coelevate.ai/marketplace.json`, at most once a day: a plain request with no identifier of yours and nothing from your conversation, about two seconds at most, cached under your user cache folder, silent on any failure. It starts no program. Set `COELEVATE_NO_UPDATE_CHECK=1` in your environment to turn it off; the session-start line then still shows the plugin version you run, with nothing marked as available.
+To know about a release, the hook itself reads one public file at most once a day: the plugin's `.claude-plugin/plugin.json` on the `main` branch of `GravityBreak-AI/coelevate-plugins` (`https://raw.githubusercontent.com/GravityBreak-AI/coelevate-plugins/main/.claude-plugin/plugin.json`), which states the newest stable release. It is a plain request with no identifier of yours, no credential and nothing from your conversation, about two seconds at most, cached under your user cache folder, and silent on any failure, a GitHub rate limit included. For one release, when that file cannot be read, the hook reads `https://plugins.coelevate.ai/marketplace.json` instead, within the same two seconds. It starts no program. Set `COELEVATE_NO_UPDATE_CHECK=1` in your environment to turn it off; the session-start line then still shows the plugin version you run, with nothing marked as available.
 
 The command line updates itself and the admin skill with `coelevate update`; it does not touch the plugin.
 
