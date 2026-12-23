@@ -6,7 +6,7 @@ The plugin is what you install to bring your Company Brain into Claude. If you a
 
 | You want to | Install | Guide |
 |---|---|---|
-| work in Claude from your company's knowledge (the Company Brain) | the Company Brain extension (the `coelevate` plugin): in the Claude app, **Customize**, **Plugins**, **Add**, **Add marketplace**, **Add from a repository**, `GravityBreak-AI/coelevate-plugins`, then sign in to its `coelevate` connector | https://docs.coelevate.ai/use-your-company-brain |
+| work in Claude from your company's knowledge (the Company Brain) | the Company Brain extension (the `coelevate` plugin): in the Claude app, **Customize**, **Plugins**, **Add**, **Add marketplace**, **Add from a repository**, `GravityBreak-AI/coelevate-plugins`, then sign in to its connector | https://docs.coelevate.ai/use-your-company-brain |
 | set up, operate and automate the platform | one skill, `npx skills add https://docs.coelevate.ai/skills/coelevate-admin.zip`, and the command line | https://docs.coelevate.ai/manage-the-platform |
 
 The skills teach a coding agent to turn a customer's documents into a well-formed context repository, to start every session on the right project and kit, to write and review context changes, and to bind a repository to a project. **Staging is the default for assets**: the agent proposes changes through the plugin's connector, the one way the skills reach Coelevate, and a person reviews and publishes in the Workspace. An agent merges only with a credential a person granted `context:review_assets`, off by default, after that person said yes to a summary of a named revision. A kit is the one thing the agent writes directly, after the assets it holds are published, and it keeps the kits right after every release.
@@ -67,7 +67,7 @@ No GitHub account or credential is needed. Claude Code clones the repository wit
 
 On a machine without git, the same release is also served as a marketplace file, `https://plugins.coelevate.ai/marketplace.json`, which names the plugin as a zip archive on the same site, pinned by its SHA-256; the `latest` channel serves the build of `main` the same way, for testing (see [Channels](#channels)). Every one of these marketplaces is named `coelevate-plugins`, and Claude Code registers one marketplace per name: remove one (`claude plugin marketplace remove coelevate-plugins`) before you add another.
 
-The plugin also bundles two Coelevate MCP connectors in its `.mcp.json`: `coelevate` (production, `https://api.coelevate.ai/mcp`) and `coelevate-demo` (`https://api.demo.coelevate.ai/mcp`, for trying a demo project). Sign in once, from the plugin's **Connectors** tab in the Claude app or with `/mcp` in Claude Code, and choose the project and the permissions. Every skill works through the connector's tools; the sign-in is the only credential, and nothing reads a `.env` file.
+The plugin also bundles one Coelevate MCP connector in its `.mcp.json`: `coelevate-demo` (`https://api.demo.coelevate.ai/mcp`), where projects live during the preview. For a project on another deployment, production (`https://api.coelevate.ai/mcp`) included, add the connector by hand: `claude mcp add --transport http --scope user coelevate <API address>/mcp`. Sign in once, from the plugin's **Connectors** tab in the Claude app or with `/mcp` in Claude Code, and choose the project and the permissions. Every skill works through the connector's tools; the sign-in is the only credential, and nothing reads a `.env` file.
 
 ### Keep Coelevate up to date
 
@@ -100,7 +100,7 @@ The front-door skill alone installs the same way:
 npx skills add https://docs.coelevate.ai/skills/start-session.zip
 ```
 
-The skills reach Coelevate through the connector, so add the Coelevate MCP server to that agent too (`https://api.coelevate.ai/mcp`, signing in with your browser). Installed this way there is no session-start hook, so `start-session` checks readiness itself as its first step: it asks the connector's `whoami` and reports `ready`, or where to connect, before any project work. In Claude Code it also says, once, that the plugin adds the session-start message and the connector, and gives the two plugin install commands for you to type; it never runs them.
+The skills reach Coelevate through the connector, so add the Coelevate MCP server to that agent too (your API address followed by `/mcp`, for example `https://api.demo.coelevate.ai/mcp`, signing in with your browser). Installed this way there is no session-start hook, so `start-session` checks readiness itself as its first step: it asks the connector's `whoami` and reports `ready`, or where to connect, before any project work. In Claude Code it also says, once, that the plugin adds the session-start message and the connector, and gives the two plugin install commands for you to type; it never runs them.
 
 ## The command-line client
 

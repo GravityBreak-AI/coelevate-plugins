@@ -1,12 +1,12 @@
 # Transport for send-feedback
 
-Every call goes through the Coelevate connector: the MCP server the Coelevate plugin brings (`coelevate` for production, `coelevate-demo` for the demo environment), or the same server added by hand to another agent. Its tools are offered in the session once the person has connected it. Nothing here needs a shell, a program to install or raw HTTP.
+Every call goes through the Coelevate connector: the MCP server the Coelevate plugin brings (`coelevate-demo`, for the demo environment), or one added by hand (production, another deployment, another agent). Its tools are offered in the session once the person has connected it. Nothing here needs a shell, a program to install or raw HTTP.
 
 This skill sends one thing to the service: the report itself, through the connector's `feedback` tool, and only after the human approved its exact text. Otherwise the connector is used only to read the facts a report needs. If it is not connected, that is itself a fact for the report: write it down and go on. When the report cannot go through the connector, it travels by email, sent by the human.
 
 ## Through the Coelevate connector
 
-**Connecting.** When the Coelevate tools are not offered, the person connects the connector: in Claude Code they type `/mcp`, pick `coelevate` and authenticate; in the Claude app they open **Customize**, then **Plugins**, then Coelevate, and connect `coelevate` under its **Connectors**. Their browser opens, they choose the project and the permissions on the consent page (OAuth), and the tools appear. Without the tools, the report travels by email, sent by the human (see the skill).
+**Connecting.** When the Coelevate tools are not offered, the person connects the connector: in Claude Code they type `/mcp`, pick the Coelevate connector (`coelevate-demo`, or the one added by hand for another deployment) and authenticate; in the Claude app they open **Customize**, then **Plugins**, then Coelevate, and connect `coelevate-demo` under its **Connectors** (a connector added by hand is under **Settings**, then **Connectors**). Their browser opens, they choose the project and the permissions on the consent page (OAuth), and the tools appear. Without the tools, the report travels by email, sent by the human (see the skill).
 
 **Credentials.** None to handle. There is no `.env`, no keyring, no variable and nothing to install, and no tool takes a credential or a project id: the connection reaches one project. Never read a `.env` file, and never ask for a secret in the chat. The tools the connector offers follow from what was granted, and `whoami` lists the connection's `scopes`: every connection is offered `feedback`, a read-only one included. A connection made before the write tools existed holds `context:read` only: to write, the person removes the connector, adds it again and approves the permission on the consent page. Sending feedback changes nothing in the project.
 

@@ -9,7 +9,7 @@ Rows marked **new guidance** (rule, the three memory kinds, example, tool, asset
 - `references`: between any two assets, either direction (page to entity, page to pointer, pointer to a read-only tool, skill to pointer). Relationships are never body fields.
 - `parent_of`: page to child page only (an entity may not take part in the page tree).
 - `binds`: skill to the tool it executes; the only link that gives the agent a tool.
-- Kit membership is not a link. A kit can be created empty with the connector's `kit` tool and filled by the ops that publish its assets: each asset's op carries a `kit_add` action in `on_publish`, applied when a person publishes that op ([kit-writes.md](../../author-context-assets/references/kit-writes.md)); a direct `kit` write covers every kit change not tied to a publish. A kit holds each asset by id in the role its type implies: `contains` for most types, `offers` for a tool, `carries` for a gap. A kit never contains a kit. A kit's tool pool should cover everything its skills bind.
+- Kit membership is not a link. A kit can be created empty with the connector's `kit` tool and filled by the ops that publish its assets: each asset's op carries a `kit_add` action in `on_publish`, applied when a person publishes that op ([kit-writes.md](../../author-context-assets/references/kit-writes.md)); a direct `kit` write covers every kit change not tied to a publish. A kit holds each asset by id in the role its type implies: `contains` for most types, `offers` for a tool. A kit never holds a kit or a gap. A kit's tool pool should cover everything its skills bind.
 
 ## Per type
 
@@ -25,7 +25,7 @@ Rows marked **new guidance** (rule, the three memory kinds, example, tool, asset
 | `example` (new guidance) | A whole worked request, good or bad, worth pointing to again | A short `title`, input context, expected output, an outcome label, why | Fragments, real client data, invented results, instructions | `contains` |
 | `pointer` | Live operational data, an authoritative document read in full, or any information an external single source of truth owns and keeps changing | A title saying what lives where, `when_to_consult` (the situation, in the words a request would use), targets (system, stable reference, location), how to retrieve it and what to watch for | Rows, credentials, the source's own text | `references` to a read-only tool and to the compiled page; `contains` from kits. The agent can fetch only if a skill binds that tool |
 | `tool` (new guidance) | A durable record of an external capability the workflow uses | A `title` naming the capability, source, the `read_only` flag, short usage notes | The server's advertised schema, credentials | `binds` from skills; `offers` from kits |
-| gap (not an asset; recorded directly) | The sources do not answer a need | A short `title`, what is missing, what it is needed for, evidence, an open `kind` label | A plausible guess; something the request already supplies | `carries` from the kit of a workflow that requires the missing context (the agent then stops and asks); a gap no workflow requires stays in no kit |
+| gap (not an asset; recorded directly) | The sources do not answer a need | A short `title`, what is missing, what it is needed for, evidence, an open `kind` label | A plausible guess; something the request already supplies | none: a gap is in no kit and no agent is given one; its `detail` names the workflow and step that needed it, and the skill of that step says to stop and ask |
 | `kit` | One job | A `description` naming the situations it serves, tags, metadata (cadence, owner, inputs, confirmations) | Other kits, index or hub pages, anything no need explains | none: create it empty with the `kit` tool before staging; its assets join through a `kit_add` action in the `on_publish` of the ops that publish them; its `add_members` and the other direct writes cover changes not tied to a publish |
 | `assettype` (new guidance) | A kind of context no built-in type covers and whose shape is stable | A `title`, a content schema that declares a required string `title` property, words for the curator, allowed relations | Content that fits an existing type | Declared per type |
 
@@ -37,5 +37,5 @@ Rows marked **new guidance** (rule, the three memory kinds, example, tool, asset
 - No page copies values an external single source of truth owns (not even "decided items" with a note that the source wins): those values stay behind a pointer the page links to.
 - A skill's tools are `binds`, and the kit holds each of them in its tool pool.
 - A memory states one thing; an instruction hidden in a page is moved to a memory or a skill.
-- Every gap passes the stop-and-ask test, or it stays out of the kit.
+- No gap is in a kit: every gap names, in its `detail`, the workflow and step that needed it.
 - Nothing duplicates an existing asset: search first, patch or link instead of creating a second.

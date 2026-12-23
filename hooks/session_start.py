@@ -60,7 +60,7 @@ PLUGIN_LINE = (
 # "which project does this session reach". The hook cannot ask it, so it says where the answer is.
 CONNECTOR_LINE = (
     "The connector's `whoami` tool names the project and host the person signed in to. When this session offers no "
-    "Coelevate connector tools, the connector is not signed in yet: the person connects `coelevate` with `/mcp` in "
+    "Coelevate connector tools, the connector is not signed in yet: the person connects it with `/mcp` in "
     "Claude Code or in the Claude app (Customize, Plugins, Coelevate, Connectors), and no secret belongs in the chat."
 )
 # The fact every failure line carries, so a session that could not connect is never mistaken for one with context.

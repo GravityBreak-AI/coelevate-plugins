@@ -28,13 +28,13 @@ An invented example for a fictional studio. It shows the shape; your own map com
 | 9 | Answer | A good reply to a late cancellation, with the charge stated | result | example: Late cancellation reply | supporting | past session |
 | 10 | Answer | Standing instruction: always offer a reschedule before a charge | every run | procedural memory | supporting | the owner |
 | 11 | Edge case | What to do when a client had a medical emergency | the handbook is silent | gap (missing_knowledge) | core | none |
-| 12 | Later | A loyalty discount for repeat cancellers | not needed to run this workflow | gap, kept out of every kit (backlog) | n/a | none |
+| 12 | Later | A loyalty discount for repeat cancellers | not needed to run this workflow | gap (backlog) | n/a | none |
 
 ## Tests
 
 - **Remove-one:** taking out the rescheduling page (row 7) breaks row 7, so it stays. Taking out the entity (row 2) breaks only a supporting need, so the reviewer may drop it.
 - **Add-one:** row 11 had no member. The handbook does not answer it, so a gap, not a guess.
-- **Gap policy:** row 11 is carried by the kit: if the agent meets a medical-emergency cancellation it should stop and ask the owner. Row 12 is not required to run the workflow, so it stays in no kit.
+- **Gap policy:** neither gap is in the kit; a gap is for the people who maintain the context. Row 11 is recorded naming the cancellation workflow, and the cancellation skill says to stop and ask the owner on a medical emergency. Row 12 is not required to run the workflow: recorded as backlog.
 - **Tools:** the skill binds booking-read, the kit offers it, and the pointer links to it with `references`; the tool is read-only.
 
 ## Hand-over

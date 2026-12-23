@@ -87,10 +87,7 @@
           "action": "gap_open",
           "title": "Partial cancellation of a group booking",
           "kind": "missing_knowledge",
-          "detail": "The 2026 handbook does not say whether a group booking can be cancelled in part.",
-          "kit_ids": [
-            "<id of the kit Handle a cancellation request>"
-          ]
+          "detail": "The 2026 handbook does not say whether a group booking can be cancelled in part; the cancellation workflow needs it."
         }
       ]
     }

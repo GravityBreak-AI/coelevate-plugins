@@ -48,7 +48,7 @@ One row per need: the step, the need, its kind, the member that serves it, `core
 
 ## 6. Gap policy
 
-For each gap ask: if the agent hits this hole while running the workflow, should it stop and ask? A served gap makes the agent escalate and confirm with the user rather than improvise. Yes: the kit carries it. No: it stays in no kit (backlog). A gap must not name something the request already supplies.
+A gap is never a kit member and no agent is given one: it is an issue for the people who maintain the context. Record it directly, naming in its `detail` the workflow and step that needed it. When the agent should stop and ask a person at that point, put that step in the skill's procedure, not in a gap. A gap must not name something the request already supplies.
 
 ## 7. Review the needs map with the human
 
