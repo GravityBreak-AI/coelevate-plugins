@@ -17,7 +17,7 @@ Whatever you choose:
 
 ## An external single source of truth is pointed to, never copied
 
-The context is a layer on top that organizes what the business knows. It does not mirror the systems that own information. When something has an external single source of truth (a system or document that owns it and keeps changing it: a wiki page the team declared authoritative, a CRM, a pricing sheet, a policy another team owns), that source is pointed to, and its values never go into a page:
+The context is a layer on top that organizes what the business knows. It does not mirror the systems that own information. When something has an external single source of truth (a system or document that owns it and keeps changing it: a page in the team's own wiki declared authoritative, a CRM, a pricing sheet, a policy another team owns), that source is pointed to, and its values never go into a page:
 
 - Not as a summary, not as "the decided items only", and not with a note saying the source wins on conflict. A copied value is a second copy, and it goes stale the first time the source changes, while every agent reading the page keeps trusting it.
 - Pages, skills and kits that need those values link to the pointer with `references` and tell the agent to read the source through it.
@@ -29,7 +29,7 @@ The context is a layer on top that organizes what the business knows. It does no
 
 ## What this means when you stage ops
 
-- **Compile** a source into a knowledge page (what to know) or a skill (what to do), citing the original in the batch's sources.
+- **Compile** a source into a wiki page (what to know) or a skill (what to do), citing the original in the batch's sources.
 - **Point only** by staging a pointer asset: its title says what lives where, `when_to_consult` describes the situation in which to look, `targets` name the system and object, and `instructions` say how to retrieve it and what to watch for. Rows and credentials never go in.
 - **Both** is a compiled page plus a pointer, joined by a `references` link between them, so a reader of the summary can reach the full source. When the source is an external single source of truth, the page holds only what the source does not, and every value stays behind the pointer.
 - The tool an agent fetches with is not part of the pointer's body. It is a `references` link from the pointer to a read-only tool, staged like any other link.

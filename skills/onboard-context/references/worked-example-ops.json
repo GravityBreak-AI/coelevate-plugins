@@ -14,7 +14,7 @@
   "ops": [
     {
       "op": "upsert_asset",
-      "asset_type": "knowledge_entity",
+      "asset_type": "entity",
       "base_version": 0,
       "base_staged_op_id": null,
       "change": "created",
@@ -31,7 +31,7 @@
     },
     {
       "op": "upsert_asset",
-      "asset_type": "knowledge_page",
+      "asset_type": "wiki_page",
       "base_version": 0,
       "base_staged_op_id": null,
       "change": "created",
@@ -52,7 +52,7 @@
     },
     {
       "op": "upsert_asset",
-      "asset_type": "knowledge_page",
+      "asset_type": "wiki_page",
       "base_version": 0,
       "base_staged_op_id": null,
       "change": "created",
@@ -74,7 +74,7 @@
     },
     {
       "op": "upsert_asset",
-      "asset_type": "knowledge_page",
+      "asset_type": "wiki_page",
       "base_version": 0,
       "base_staged_op_id": null,
       "change": "created",

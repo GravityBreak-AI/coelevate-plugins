@@ -76,7 +76,7 @@ Stage at most 25 ops in one run, counting every batch it staged and every sessio
 
 ## Where a learning belongs
 
-A durable fact or procedure usually belongs in a **knowledge page**, unless an external system or document owns it and keeps changing it: then it belongs behind a **pointer** to that source, and a page states only what the source does not hold. For any other asset type (memories, skills), read `asset_types` first and fill exactly that type's `content_schema` fields; never assume field names.
+A durable fact or procedure usually belongs in a **wiki page**, unless an external system or document owns it and keeps changing it: then it belongs behind a **pointer** to that source, and a page states only what the source does not hold. For any other asset type (memories, skills), read `asset_types` first and fill exactly that type's `content_schema` fields; never assume field names. Take the type name from that list too, a page's included: an environment not yet updated serves `knowledge_page` and `knowledge_entity` for `wiki_page` and `entity`.
 
 ## The ops
 
@@ -94,9 +94,9 @@ The batch carries **provenance**: `rationale`, and `sources` of `{kind: "externa
 
 - **The batch's sources apply to every op in it.** When one learning came from a different source than the rest, give that op its own `sources` list (same shape) in the ops file: the service adds it to the batch's sources for that op only, so one batch can carry learnings from several sources. In the stage response the sources an op's version will cite are at `staged_by.sources`; the op's own `sources` lists only what you set on it, so an empty one means the op inherits the batch's sources, not that it has none.
 - **Provenance stays on the operation, never in the asset.** The op's or the batch's `sources` and its `rationale` are the whole record of where a change came from: the service keeps them with every version it writes, and `sources` with its `asset_id` reads them back for one asset. How the learning was made and how sure you are (seen once or in several sessions, verified by a test, told by the person) go in the op's `rationale`; the date a source was read goes in its `retrieved_at`. Never copy any of it into the asset's `content.metadata`: no source codes, dates, origins, confidence or kit lists there, and no `metadata` patch whose only purpose is provenance, because every later edit would have to rewrite it. A kit holds its own members; place an asset with a `kit_add` action instead. An asset's `content.metadata` keeps stable facts about the asset itself (an owner when the type has no field for one, a review cadence, when it applies, its scope); read a neighbouring asset and reuse its keys, and on an existing asset change one with a `dict_set` edit.
-- **Place a new page in the tree.** A new knowledge page belongs under an index page; find it with `search`, read its id, and add an `create_link` op from that page to the new one with `predicate: "parent_of"` in the same batch (the new page is named by its title, `base_version` `0` for the add; link syntax is in author-context-assets). A page staged without a parent is orphaned in the tree.
+- **Place a new page in the tree.** A new wiki page belongs under an index page; find it with `search`, read its id, and add an `create_link` op from that page to the new one with `predicate: "parent_of"` in the same batch (the new page is named by its title, `base_version` `0` for the add; link syntax is in author-context-assets). A page staged without a parent is orphaned in the tree.
 
-[worked-example-ops.json](references/worked-example-ops.json) is a complete batch: a body update, a new knowledge page with its own source and its confidence in the rationale, and the `parent_of` link that places it under its index page. No op in it touches `metadata`.
+[worked-example-ops.json](references/worked-example-ops.json) is a complete batch: a body update, a new wiki page with its own source and its confidence in the rationale, and the `parent_of` link that places it under its index page. No op in it touches `metadata`.
 
 ## The handshake
 
