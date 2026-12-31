@@ -1,43 +1,43 @@
 # Kits: placed by the ops that publish their assets, or written directly
 
-A kit is a named, versioned selection of assets that an agent is given for one kind of work. It is **not an asset**. It never appears in the changeset, in `asset_types` or in a link op, and a release pins assets only: a kit carries no pin. A kit changes in two ways: an asset op can carry `on_publish` actions that add its asset to a kit or take it out when that op is published (below), and the connector's `kit` tool writes a kit directly, at once, with no review. A kit holds assets of any type except another kit and a gap. Every change to a kit appends a version and a line in its journal (who, when, what, and the `rationale` you gave).
+A kit is a named, versioned selection of assets that an agent is given for one kind of work. It is **not an asset**. It never appears in the changeset, in `asset_types` or in a link op, and a release pins assets only: a kit carries no pin. A kit changes in two ways: an asset op can carry `on_publish` actions that add its asset to a kit or take it out when that op is published (below), and the connector's `kit` tool writes a kit directly, at once, with no review. A kit holds assets of any type except another kit; an expert issue is not an asset and is never a member. Every change to a kit appends a version and a line in its journal (who, when, what, and the `rationale` you gave).
 
 ## You keep the kits right
 
-The repository applies the actions an op carries when that op is published. A project can also switch on automatic kit maintenance in its Learning settings (it is off unless someone switches it on), which keeps the members of the project's open kits current after a publish. Do not count on it: unless you know it is on, **you** keep every kit right, and you write every kit as if you were the only one who will ever maintain it. A gap stays open until a person or you close it through the gap routes (see [gap-writes.md](gap-writes.md)). A gap is never a kit member: it is an issue for the people who maintain the context, and no agent is given one.
+The repository applies the actions an op carries when that op is published. A project can also switch on automatic kit maintenance in its Learning settings (it is off unless someone switches it on), which keeps the members of the project's open kits current after a publish. Do not count on it: unless you know it is on, **you** keep every kit right, and you write every kit as if you were the only one who will ever maintain it. An expert issue stays open until a person settles it or a change that names it is published (see [issue-writes.md](issue-writes.md)). It is never a kit member, and no agent is given one.
 
 ## A locked kit
 
-A kit is **open** or **locked**, and open by default. A locked kit refuses every write, from every client (you, a person in the Workspace, the API, automatic maintenance), with **409 `kit_locked`**, except a `patch` whose only change is `locked: false`, which unlocks it. A person locks a kit to keep it exactly as it is. Never unlock a kit to make your change: when a write is refused with `kit_locked`, stop, tell the human which kit is locked and what you wanted to change, and let them decide. A kit action on a staged op whose kit is locked at publish is skipped with the reason `kit_locked`; nothing else follows from it. Set `locked` only when the person asks for a locked kit.
+A kit is **open** or **locked**, and open by default. A locked kit refuses every write, from every client (you, a person in Studio, the API, automatic maintenance), with **409 `kit_locked`**, except a `patch` whose only change is `locked: false`, which unlocks it. A person locks a kit to keep it exactly as it is. Never unlock a kit to make your change: when a write is refused with `kit_locked`, stop, tell the human which kit is locked and what you wanted to change, and let them decide. A kit action on a staged op whose kit is locked at publish is skipped with the reason `kit_locked`; nothing else follows from it. Set `locked` only when the person asks for a locked kit.
 
-## Kit and gap actions on an asset op
+## Kit and issue actions on an asset op
 
-When you know, at staging time, which kits an asset belongs in or which gap it closes or opens, attach the change to the asset's own op as `on_publish`. It applies only when a person publishes that op: a rejected op, or one still undecided at the publish, fires nothing (an undecided op carries over, with its actions, to the next change request and fires when a later publish ships it). The asset acted on is always the op's own, so an action names only its target.
+When you know, at staging time, which kits an asset belongs in or which expert issue it settles or leaves open, attach the change to the asset's own op as `on_publish`. It applies only when a person publishes that op: a rejected op, or one still undecided at the publish, fires nothing (an undecided op carries over, with its actions, to the next change request and fires when a later publish ships it). The asset acted on is always the op's own, so an action names only its target.
 
 ```json
 "on_publish": [
   {"action": "kit_add", "kit_id": "<kit id>"},
   {"action": "kit_remove", "kit_id": "<kit id>"},
-  {"action": "gap_close", "gap_id": "<gap id>"},
-  {"action": "gap_open", "title": "A short name for the hole", "kind": "missing_knowledge", "detail": "What is missing and what it was needed for."}
+  {"action": "issue_close", "issue_id": "<issue id>"},
+  {"action": "issue_open", "title": "The question in a few words", "kind": "missing_knowledge", "detail": "What has to be settled and what it was needed for."}
 ]
 ```
 
 | Op | Actions it may carry |
 |---|---|
 | `upsert_asset`, `update_asset` | all four |
-| `delete_asset` | `kit_remove` and `gap_open` (a retired asset cannot join a kit or cover a gap) |
+| `delete_asset` | `kit_remove` and `issue_open` (a retired asset cannot join a kit or settle an issue) |
 | `create_link`, `update_link`, `delete_link` | none: refused with a 422 naming `on_publish_not_allowed` |
 
-- **The targets must exist when you stage.** A kit must be live and a gap open, else the batch is a 422 `reference_not_found` and nothing is staged; the asset itself may be a create in the same batch. So create a new kit first (empty is fine: a kit with no members is not given to any agent) and then stage the ops that fill it.
-- **Scopes.** A kit action needs `context:write_kits`, a gap action `context:write_gaps`; without them the batch is a 403 `insufficient_scope` naming the scope. The person must have granted them at sign-in; `whoami` lists the connection's `scopes`.
-- **Never send a `gap_open` `gap_id`.** The service mints it at stage (it comes back on the staged op) and refuses one you supply with 422 `invalid_context_op`. When you re-stage an op read back from a changeset, drop its `gap_open` `gap_id`.
+- **The targets must exist when you stage.** A kit must be live and an issue neither closed nor dismissed, else the batch is a 422 `reference_not_found` and nothing is staged; the asset itself may be a create in the same batch. So create a new kit first (empty is fine: a kit with no members is not given to any agent) and then stage the ops that fill it.
+- **Scopes.** A kit action needs `context:write_kits`, an `issue_open` `context:open_issues` and an `issue_close` `context:answer_issues`; without them the batch is a 403 `insufficient_scope` naming the scope. The person must have granted them at sign-in; `whoami` lists the connection's `scopes`.
+- **Never send an `issue_open` `issue_id`.** The service mints it at stage (it comes back on the staged op) and refuses one you supply with 422 `invalid_context_op`. When you re-stage an op read back from a changeset, drop its `issue_open` `issue_id`.
 - **The action list is checked word by word.** An action with a misspelled or extra field is refused, never dropped. The op around it is more tolerant: an older service that does not know `on_publish` drops the field silently and fires nothing, so read the staged op back and check that its `on_publish` is there.
-- **A `gap_open` names no kit.** It sends no `kit_ids`: an action with one is refused, because a gap is never a kit member.
-- **At publish**, the repository applies the actions after the release is minted, gaps first, then one new kit version per kit. When several ops on one asset carry actions on the same kit, the last one wins. An action whose target has gone (a retired kit, a closed gap, an asset retired in the same publish) or whose kit is locked is skipped with a reason and never fails the publish. The merge answer and the settled change request list each action as `publish_action_results`, `applied` or `skipped` with its `reason` (and `reason_code` `kit_locked` for a locked kit). The kit journal records these writes as an automation, naming the release.
+- **An `issue_open` carries the question only.** `title`, `kind` and `detail`, no kit and no evidence: staged ops are read by people who may not see an issue's evidence. Add the quotes to the issue with `add_evidence` once it is open.
+- **At publish**, the repository applies the actions after the release is minted, issues first, then one new kit version per kit. When several ops on one asset carry actions on the same kit, the last one wins. An action whose target has gone (a retired kit, a closed issue, an asset retired in the same publish) or whose kit is locked is skipped with a reason and never fails the publish. The merge answer and the settled change request list each action as `publish_action_results`, `applied` or `skipped` with its `reason` (and `reason_code` `kit_locked` for a locked kit). The kit journal records these writes as an automation, naming the release.
 - **Review sees them read-only.** The change request shows each op's actions beside the asset; approving the asset lets its placement through, so name the kit in the op's `rationale` when the reason is not obvious.
 
-[worked-on-publish-ops.json](worked-on-publish-ops.json) is a complete batch: a new page added to a kit and closing a gap, a patch that adds an existing page to the kit, and a retirement that takes its asset out of the kit and opens the gap it leaves.
+[worked-on-publish-ops.json](worked-on-publish-ops.json) is a complete batch: a new page added to a kit and settling an expert issue, a patch that adds an existing page to the kit, and a retirement that takes its asset out of the kit and opens the question it leaves.
 
 ## Writing a kit directly
 
@@ -50,7 +50,7 @@ Use a direct write for every kit change not tied to a publish: creating, describ
 
 ## Role follows the asset's type
 
-Leave `role` out. The type's registration says which role a kit holds it in, and the service fills it: most types are held as `contains`, a tool as `offers` (the kit's declared tool pool). A gap is never a member: naming one is refused. `rank` is optional; an omitted one appends after the last member of that role.
+Leave `role` out. The type's registration says which role a kit holds it in, and the service fills it: most types are held as `contains`, a tool as `offers` (the kit's declared tool pool). An expert issue is never a member. `rank` is optional; an omitted one appends after the last member of that role.
 
 A skill still reaches a tool only through its own `binds` link (a link op from the skill, staged and published like any link). Put each tool a kit's skills bind in the kit as well, and check that yourself: the service does not check at write time that a kit holds every tool its skills bind.
 
@@ -97,7 +97,7 @@ A publish changes a kit only through the actions its ops carried (and, where the
 1. Read `publish_action_results` first (on the merge answer, or on the settled change request): what is `applied` is done, and each `skipped` one, with its `reason`, is yours to repair. Then, for each kit that holds or should hold the published assets:
 2. `kits` lists the kits; `read` with a `kit_id` reads one. Its `ignored_members` lists every member the release could not serve, with a `reason`: `retired` (nothing replaced it), `superseded` (a recorded successor is served in its place; `successor_ids` names it) or `unpublished` (a pinned older release does not hold it yet).
 3. **Superseded:** add the successor if the kit does not hold it, then remove the old member. Serving already follows the successor, so the kit is not broken in between, but the kit still names the old asset until you repair it.
-4. **Retired:** remove the member, and check whether the need it served is now a gap to record.
+4. **Retired:** remove the member, and check whether the need it served is now a question to open an expert issue for.
 5. **New assets no action placed:** place each in the kits whose needs map it answers, using the needs map and the remove-one and add-one tests. No tool lists "assets in no kit", so work from the assets you or the human just published and from search.
 6. Give every write that takes a body a `rationale` that names the release or the change that prompted it (`remove_member` and `retire` carry only the version, so the journal records no rationale for them).
 

@@ -33,7 +33,7 @@
       "field": "description",
       "edit": {
         "edit": "set_field",
-        "value": "What a client owes when they cancel inside the late cancellation window, by session type, and when the first late cancellation of the year is waived. Use it when a client cancels or asks whether a cancellation is free."
+        "value": "What to check before quoting a charge for a late cancellation, a no-show or a refund, and where the amounts are. Use it when a client cancels or asks whether a cancellation is free."
       },
       "change": "updated",
       "rationale": "Reworded so the description names the situation, not the topic."
@@ -64,8 +64,8 @@
       },
       "content": {
         "title": "Rescheduling instead of cancelling",
-        "description": "How a client moves a booked session without being charged, and the limits on doing so. Use it when a client asks to change a time rather than cancel.",
-        "body": "A session can be moved twice, free of charge, if each request arrives outside the [[Late cancellation window]]. A third move counts as a cancellation and is charged under the late cancellation rules.\n",
+        "description": "When to offer a client a move instead of a cancellation, and what to check first. Use it when a client asks to change a time rather than cancel.",
+        "body": "Offer a move before a cancellation when the request arrives outside the [[Late cancellation window]]. Check in the handbook how many moves are allowed and count the ones already made: a move beyond the limit counts as a cancellation and is charged like one.\n",
         "owner": "Studio manager",
         "tags": [
           "booking",

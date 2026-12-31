@@ -6,7 +6,7 @@ Every call goes through the Coelevate connector: the MCP server the Coelevate pl
 
 **Connecting.** When the Coelevate tools are not offered, the person connects the connector: in Claude Code they type `/mcp`, pick the Coelevate connector (`coelevate-demo`, or the one added by hand for another deployment) and authenticate; in the Claude app they open **Customize**, then **Plugins**, then Coelevate, and connect `coelevate-demo` under its **Connectors** (a connector added by hand is under **Settings**, then **Connectors**). Their browser opens, they choose the project and the permissions on the consent page (OAuth), and the tools appear. Without the tools, stage nothing: say so and stop.
 
-**Credentials.** None to handle. There is no `.env`, no keyring, no variable and nothing to install, and no tool takes a credential or a project id: the connection reaches one project. Never read a `.env` file, and never ask for a secret in the chat. The tools the connector offers follow from what was granted, and `whoami` lists the connection's `scopes`: `context:read` to read and search, `context:write_assets` to stage, and `context:write_gaps` to record a gap. A connection made before the write tools existed holds `context:read` only: to write, the person removes the connector, adds it again and approves the permission on the consent page. Merging needs `context:review_assets`, which is offered only when the person ticked it there themselves, and this skill never uses it: a connection without it can propose a change and can never land it.
+**Credentials.** None to handle. There is no `.env`, no keyring, no variable and nothing to install, and no tool takes a credential or a project id: the connection reaches one project. Never read a `.env` file, and never ask for a secret in the chat. The tools the connector offers follow from what was granted, and `whoami` lists the connection's `scopes`: `context:read` to read and search, `context:write_assets` to stage, `context:open_issues` to open an expert issue, and `context:answer_issues` to stage a change that closes one. A connection made before the write tools existed holds `context:read` only: to write, the person removes the connector, adds it again and approves the permission on the consent page. Merging needs `context:review_assets`, which is offered only when the person ticked it there themselves, and this skill never uses it: a connection without it can propose a change and can never land it.
 
 A tool answers with JSON, and a refusal carries the service's status and reason (for example 409 `head_moved`).
 
@@ -17,11 +17,13 @@ A tool answers with JSON, and a refusal carries the service's status and reason 
 | What staging declares: base_release, and each review item's head (items[].head) | `changeset` |
 | One staged op in full | `changeset` with `op_ids` |
 | Find assets by words | `search` with `query` |
+| Find the documents that bear on a question (offered with `knowledge:read`; a deployment with no Knowledge Base says so when called) | `search_knowledge` with `queries`, several phrasings |
+| Read the passage you will cite, by its citation | `read_knowledge` with `item` |
 | One asset with its links (its `version` is the base_version for an edit) | `read` with `asset_id` |
 | The types, their field caps and enum words | `asset_types` |
 | Where context came from: every source behind one asset, or the sources matching a session id, file code or words of a title | `sources` with exactly one of `asset_id` or `query` (`limit` only with `query`) |
-| The recorded gaps | `gaps` |
-| Record a gap | `gap` with `action` `create` |
+| The expert issues | `issues` |
+| Open an expert issue, or add evidence to one | `issue` with `action` `open` or `add_evidence` |
 | Stage a batch | `stage` with `ops`, `provenance` and, when you read it, `expected_release` |
 | Keep work out of review while it is refined | `draft` with `action` `create`, `stage` or `publish` |
 | Past sessions on this machine | none over the connector: the past-sessions script reads Claude Code's transcripts with your own shell, on this machine, and only when the person asks |

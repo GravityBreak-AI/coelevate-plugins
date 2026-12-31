@@ -6,7 +6,7 @@ Every call goes through the Coelevate connector: the MCP server the Coelevate pl
 
 **Connecting.** When the Coelevate tools are not offered, the person connects the connector: in Claude Code they type `/mcp`, pick the Coelevate connector (`coelevate-demo`, or the one added by hand for another deployment) and authenticate; in the Claude app they open **Customize**, then **Plugins**, then Coelevate, and connect `coelevate-demo` under its **Connectors** (a connector added by hand is under **Settings**, then **Connectors**). Their browser opens, they choose the project and the permissions on the consent page (OAuth), and the tools appear. Without the tools, stop before any write and say so.
 
-**Credentials.** None to handle. There is no `.env`, no keyring, no variable and nothing to install, and no tool takes a credential or a project id: the connection reaches one project. Never read a `.env` file, and never ask for a secret in the chat. The tools the connector offers follow from what was granted, and `whoami` lists the connection's `scopes`: `context:read` to read and search, `context:write_assets` to stage and to keep drafts, `context:write_kits` to write a kit or to stage an op carrying a kit action, and `context:write_gaps` to write a gap or to stage an op carrying a gap action. A connection made before the write tools existed holds `context:read` only: to write, the person removes the connector, adds it again and approves the permission on the consent page. Merging needs `context:review_assets`, which is offered only when the person ticked it there themselves, and this skill never uses it: a connection without it can propose an asset change and can never land it. A kit is the exception: it is not an asset, and the `kit` tool writes it directly (see the kit-writes reference).
+**Credentials.** None to handle. There is no `.env`, no keyring, no variable and nothing to install, and no tool takes a credential or a project id: the connection reaches one project. Never read a `.env` file, and never ask for a secret in the chat. The tools the connector offers follow from what was granted, and `whoami` lists the connection's `scopes`: `context:read` to read and search, `context:write_assets` to stage and to keep drafts, `context:write_kits` to write a kit or to stage an op carrying a kit action, `context:open_issues` to open an expert issue, add evidence to one or stage an op carrying an `issue_open`, and `context:answer_issues` to answer, close, assign or dismiss one, to see its evidence or to stage an op carrying an `issue_close`. A connection made before the write tools existed holds `context:read` only: to write, the person removes the connector, adds it again and approves the permission on the consent page. Merging needs `context:review_assets`, which is offered only when the person ticked it there themselves, and this skill never uses it: a connection without it can propose an asset change and can never land it. A kit is the exception: it is not an asset, and the `kit` tool writes it directly (see the kit-writes reference).
 
 A tool answers with JSON, and a refusal carries the service's status and reason (for example 409 `head_moved`, or 422 with the field it names).
 
@@ -16,6 +16,8 @@ A tool answers with JSON, and a refusal carries the service's status and reason 
 | The types, their field caps and enum words | `asset_types` |
 | One asset with its links (its `version` is the base_version for an edit) | `read` with `asset_id` |
 | Find assets by words | `search` with `query` |
+| Find the documents that bear on a question (offered with `knowledge:read`; a deployment with no Knowledge Base says so when called) | `search_knowledge` with `queries`, several phrasings |
+| Read the passage you will cite, by its citation | `read_knowledge` with `item` |
 | What staging declares: base_release, and each review item's head (items[].head) | `changeset` |
 | One staged op in full | `changeset` with `op_ids` |
 | Where context came from: every source behind one asset, or the sources matching a session id, file code or words of a title | `sources` with exactly one of `asset_id` or `query` (`limit` only with `query`) |
@@ -34,9 +36,9 @@ A tool answers with JSON, and a refusal carries the service's status and reason 
 | Take a member out of a kit | `kit` with `action` `remove_member` |
 | Change a kit's own fields | `kit` with `action` `patch` (`revert` and `retire` likewise) |
 | A kit's change history | `journal` with `kit_id` |
-| The gaps, or one gap | `gaps`, with `gap_id` for one |
-| Record a gap | `gap` with `action` `create` (`patch`, `retire` and `revert` likewise) |
-| A gap's change history | `journal` with `gap_id` |
+| The expert issues, or one issue | `issues`, with `issue_id` for one |
+| Open an expert issue | `issue` with `action` `open` (`add_evidence`, `comment`, `patch`, `answer`, `close`, `dismiss` and `reopen` likewise) |
+| An issue's history | `issues` with `issue_id`: its `activity` |
 
 ## Staging a batch
 
@@ -60,9 +62,9 @@ The server validates every op and answers 422 for a bad one; the detail names th
 
 The worked edit example is a complete request body: pass its `ops` array as `ops` and its `provenance` object as `provenance`. Take `expected_release` and each op's head from `changeset` (or let the tool declare them), never from the example.
 
-## Kit and gap actions on a staged op
+## Kit and issue actions on a staged op
 
-An asset op may carry `on_publish` actions, which apply only when that op is published, for example `"on_publish": [{"action": "kit_add", "kit_id": "<kit id>"}]`; `stage` sends them as they are and needs `context:write_kits` or `context:write_gaps` when they ask for it. The kit must be live and the gap open before you stage, so create a new kit first. The rules are in [kit-writes.md](kit-writes.md) and a complete batch in [worked-on-publish-ops.json](worked-on-publish-ops.json).
+An asset op may carry `on_publish` actions, which apply only when that op is published, for example `"on_publish": [{"action": "kit_add", "kit_id": "<kit id>"}]`; `stage` sends them as they are and needs `context:write_kits`, `context:open_issues` or `context:answer_issues` when they ask for it. The kit must be live and the issue neither closed nor dismissed before you stage, so create a new kit first. The rules are in [kit-writes.md](kit-writes.md) and a complete batch in [worked-on-publish-ops.json](worked-on-publish-ops.json).
 
 ## Writing a kit directly
 

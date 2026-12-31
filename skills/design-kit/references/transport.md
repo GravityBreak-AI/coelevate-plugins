@@ -14,6 +14,8 @@ A tool answers with JSON, and a refusal carries the service's status and reason 
 |---|---|
 | Which project the connection reaches | `whoami` |
 | What already exists on the topic, so the design reuses it instead of duplicating it | `search` with `query` |
+| Find the documents that bear on a question (offered with `knowledge:read`; a deployment with no Knowledge Base says so when called) | `search_knowledge` with `queries`, several phrasings |
+| Read the passage you will cite, by its citation | `read_knowledge` with `item` |
 | The registered asset types: purpose, when to use, when not to, fields and caps, link rules | `asset_types` |
 | The kits the project holds | `kits` |
 | One kit's members | `read` with `kit_id` |

@@ -6,7 +6,7 @@ Every call goes through the Coelevate connector: the MCP server the Coelevate pl
 
 **Connecting.** When the Coelevate tools are not offered, the person connects the connector: in Claude Code they type `/mcp`, pick the Coelevate connector (`coelevate-demo`, or the one added by hand for another deployment) and authenticate; in the Claude app they open **Customize**, then **Plugins**, then Coelevate, and connect `coelevate-demo` under its **Connectors** (a connector added by hand is under **Settings**, then **Connectors**). Their browser opens, they choose the project and the permissions on the consent page (OAuth), and the tools appear. Without the tools, stop before any write and say so.
 
-**Credentials.** None to handle. There is no `.env`, no keyring, no variable and nothing to install, and no tool takes a credential or a project id: the connection reaches one project. Never read a `.env` file, and never ask for a secret in the chat. The tools the connector offers follow from what was granted, and `whoami` lists the connection's `scopes`: `context:read` to read and search, `context:write_assets` to stage, `context:write_kits` to write a kit or to stage an op carrying a kit action, and `context:write_gaps` to record a gap. A connection made before the write tools existed holds `context:read` only: to write, the person removes the connector, adds it again and approves the permission on the consent page. Merging needs `context:review_assets`, which is offered only when the person ticked it there themselves, and this skill never uses it: a connection without it can propose a change and can never land it. A kit is the exception: it is not an asset, and the `kit` tool writes it directly (see the kit-writes reference).
+**Credentials.** None to handle. There is no `.env`, no keyring, no variable and nothing to install, and no tool takes a credential or a project id: the connection reaches one project. Never read a `.env` file, and never ask for a secret in the chat. The tools the connector offers follow from what was granted, and `whoami` lists the connection's `scopes`: `context:read` to read and search, `context:write_assets` to stage, `context:write_kits` to write a kit or to stage an op carrying a kit action, and `context:open_issues` to open an expert issue. A connection made before the write tools existed holds `context:read` only: to write, the person removes the connector, adds it again and approves the permission on the consent page. Merging needs `context:review_assets`, which is offered only when the person ticked it there themselves, and this skill never uses it: a connection without it can propose a change and can never land it. A kit is the exception: it is not an asset, and the `kit` tool writes it directly (see the kit-writes reference).
 
 A tool answers with JSON, and a refusal carries the service's status and reason (for example 409 `head_moved`).
 
@@ -16,6 +16,8 @@ A tool answers with JSON, and a refusal carries the service's status and reason 
 | Which project the connection reaches | `whoami` |
 | The types, their field caps and enum words | `asset_types` |
 | Search before creating (it matches words, so try more than one phrasing) | `search` with `query` and `asset_type` |
+| Find the documents that bear on a question (offered with `knowledge:read`; a deployment with no Knowledge Base says so when called) | `search_knowledge` with `queries`, several phrasings |
+| Read the passage you will cite, by its citation | `read_knowledge` with `item` |
 | One asset with its version and links | `read` with `asset_id` |
 | The open changeset (base_release, each item's head, staged ops) | `changeset` |
 | One staged op in full | `changeset` with `op_ids` |
@@ -26,7 +28,8 @@ A tool answers with JSON, and a refusal carries the service's status and reason 
 | Add members to a kit | `kit` with `action` `add_members` |
 | Take a member out of a kit | `kit` with `action` `remove_member` |
 | One kit | `read` with `kit_id` |
-| Record a gap | `gap` with `action` `create` |
+| The expert issues already asked | `issues` with a `query`, or without one to list them |
+| Open an expert issue | `issue` with `action` `open` |
 
 There is no tool that lists every asset of a type in one answer; use `search`, or `assets` to page through. Onboarding stages batches, which is what lets new assets reference each other by their batch handle (the `title`, or a skill's `name`) and what carries one source document's provenance. The worked example files in this skill are complete request bodies: pass the `ops` array as `ops` and the `provenance` object as `provenance`. Their `expected_release` and each op's `base_staged_op_id` are placeholders: take real values from `changeset`, or drop the heads from the ops and let the tool declare them; an op that carries the field is sent with it as written.
 
@@ -46,7 +49,7 @@ The server validates every op and answers 422 for a bad one; the detail names th
 
 ## Kits: created first, filled by the ops
 
-A kit is written directly, never staged. Create it before staging (`kit` with `action` `create`: its `title`, `description`, a `rationale` and, as members in `asset_ids`, the already-published assets it needs; a kit never holds a gap), then give each staged op whose asset it holds `"on_publish": [{"action": "kit_add", "kit_id": "<kit id>"}]`; the actions apply when a person publishes the ops. `stage` needs `context:write_kits` when the ops carry kit actions. A direct write that names an asset needs the asset published first; the arguments and the conflict rule are in [kit-writes.md](../../author-context-assets/references/kit-writes.md). A write names the kit `version` you read as `base_version`; a kit that has moved is refused with 409 `kit_moved`, so read it again and recompute.
+A kit is written directly, never staged. Create it before staging (`kit` with `action` `create`: its `title`, `description`, a `rationale` and, as members in `asset_ids`, the already-published assets it needs; a kit never holds an expert issue), then give each staged op whose asset it holds `"on_publish": [{"action": "kit_add", "kit_id": "<kit id>"}]`; the actions apply when a person publishes the ops. `stage` needs `context:write_kits` when the ops carry kit actions. A direct write that names an asset needs the asset published first; the arguments and the conflict rule are in [kit-writes.md](../../author-context-assets/references/kit-writes.md). A write names the kit `version` you read as `base_version`; a kit that has moved is refused with 409 `kit_moved`, so read it again and recompute.
 
 ## Which project
 

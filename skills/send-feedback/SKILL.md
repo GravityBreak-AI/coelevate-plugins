@@ -1,6 +1,6 @@
 ---
 name: send-feedback
-description: Report feedback to the Coelevate team - an incident (something is broken now), a bug or a point of friction, or a suggestion for improvement - about the Coelevate product (Workspace, API, connector) or this plugin and its skills. Gather the facts, strip secrets and customer content, show the human the full text exactly as it will be sent, and only on their explicit yes submit it to Coelevate support through the Coelevate connector (falling back to a ready-to-send email when that fails), keeping a local copy. Use when the user says "report this", "send feedback", "this is broken", "file a bug", "I have a suggestion", or agrees after another skill offered it following a failure it could not resolve. Nothing leaves the machine without the human's approval of the exact text. Not for gaps in a project's own context (use author-context-assets to record a gap) or for security vulnerabilities (they go to the security address below).
+description: Report feedback to the Coelevate team - an incident (something is broken now), a bug or a point of friction, or a suggestion for improvement - about the Coelevate product (Studio, API, connector) or this plugin and its skills. Gather the facts, strip secrets and customer content, show the human the full text exactly as it will be sent, and only on their explicit yes submit it to Coelevate support through the Coelevate connector (falling back to a ready-to-send email when that fails), keeping a local copy. Use when the user says "report this", "send feedback", "this is broken", "file a bug", "I have a suggestion", or agrees after another skill offered it following a failure it could not resolve. Nothing leaves the machine without the human's approval of the exact text. Not for what a project's own context is missing (use author-context-assets to open an expert issue) or for security vulnerabilities (they go to the security address below).
 ---
 
 # Send feedback
@@ -32,7 +32,7 @@ For a vulnerability, run every step below with four differences: the kind is `se
 
 At the end of a session, start-session asks the person one question: did this session do what you needed (yes, partly or no), and anything to add. When they answer and accept to send it, it goes as a report of kind `session`, through a shorter path than the steps below:
 
-- **Body:** `kind` `session`; `subject` `[session][plugin] <yes|partly|no>: <a few words from their note, or "no note">`; `summary` their answer and their note in their own words; `details` only facts of the session's use of Coelevate: the kit ids used, how many assets were read, how many ops were staged, the gaps hit by id, and nothing of the customer's content (no asset text, no document text, no names of their clients), then the plugin version and the agent, as in step 2. Who it is from: ask once, as in step 4; blank is the default.
+- **Body:** `kind` `session`; `subject` `[session][plugin] <yes|partly|no>: <a few words from their note, or "no note">`; `summary` their answer and their note in their own words; `details` only facts of the session's use of Coelevate: the kit ids used, how many assets were read, how many ops were staged, the expert issues opened by id, and nothing of the customer's content (no asset text, no document text, no names of their clients), then the plugin version and the agent, as in step 2. Who it is from: ask once, as in step 4; blank is the default.
 - **Show and ask:** print every field as it will be sent, and call `feedback` only on their explicit yes to that text, exactly as step 5 and step 6 say.
 - **No local copy and no email fallback:** when the send fails (the server refuses the kind `session`, no connection, rate limited), say in one line that the check-in was not sent, and stop. Never retry it, and never ask again in this session.
 
@@ -40,7 +40,7 @@ At the end of a session, start-session asks the person one question: did this se
 
 1. **Classify it** with the human, in one line each:
    - **Kind**: `incident` (something is broken now: a refusal that should not happen, a service that does not answer, a command that crashes), `bug` (wrong or confusing behaviour, a skill that taught you something false), `friction` (it works, but it cost real time) or `suggestion` (something that would make the product, the connector or a skill better). A session check-in is the kind `session` and follows the section above instead.
-   - **Subject**: `product` (the Workspace, the hosted API or the connector), `plugin` (the session-start hook or a named skill).
+   - **Subject**: `product` (Coelevate Studio, the hosted API or the connector), `plugin` (the session-start hook or a named skill).
    - **Severity**, for an incident only: `blocking` (the work cannot go on), `degraded` (there is a workaround; say which), `cosmetic`.
 2. **Gather facts, not guesses.** Everything below comes from this session or from a call you make now; leave a field blank rather than infer it. See [transport.md](references/transport.md) for the one read-only call.
    - What you were trying to do, the tool call or step that failed (with secrets removed) and the exact error text. A refusal carries the service's status and reason: copy it whole.
@@ -77,5 +77,5 @@ At the end of a session, start-session asks the person one question: did this se
 - Guess who a report is from, or fill in a name, an email or an organization the human did not give.
 - Include a secret, a token or the content of the customer's context without the human choosing to.
 - Guess a version, a cause or a reproduction step; a blank field is honest, an invented one sends the team the wrong way.
-- Use this to record what a project's context is missing: that is a gap in the customer's project, recorded through author-context-assets, and only the customer reads it.
+- Use this to record what a project's context is missing: that is an expert issue in the customer's project, opened through author-context-assets, and only the customer reads it.
 - Offer a report more than once for the same problem, or run this without the human asking or agreeing.

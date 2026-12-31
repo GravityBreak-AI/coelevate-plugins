@@ -24,12 +24,12 @@
       },
       "content": {
         "title": "Booking deposits",
-        "description": "When a deposit is taken at booking and when it is refunded or kept. Use it when a client asks about paying ahead or about getting a deposit back.",
-        "body": "A deposit of 20% of the session price is taken at booking. It is refunded in full when the client cancels outside the [[Late cancellation window]] and kept when they cancel inside it.\n",
+        "description": "How to tell whether a client gets a deposit back, and where the amount is. Use it when a client asks about paying ahead or about getting a deposit back.",
+        "body": "The handbook's section on deposits states the amount and when it is taken: read it there. Whether the client gets it back depends on one thing, so check that first: did they cancel inside or outside the [[Late cancellation window]]?\n",
         "owner": "Studio manager",
         "tags": [
           "booking",
-          "pricing"
+          "deposit"
         ]
       }
     },
@@ -46,6 +46,14 @@
       "from_id": "Booking deposits",
       "predicate": "references",
       "to_id": "<id of Late cancellation window>",
+      "base_version": 0,
+      "base_staged_op_id": null
+    },
+    {
+      "op": "create_link",
+      "from_id": "Booking deposits",
+      "predicate": "references",
+      "to_id": "<id of Studio Policies Handbook>",
       "base_version": 0,
       "base_staged_op_id": null
     }

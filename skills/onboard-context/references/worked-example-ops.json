@@ -26,7 +26,27 @@
           "cancellation cut-off",
           "24-hour rule"
         ],
-        "description": "The period before an appointment in which a cancellation is charged: 24 hours for a standard session, 48 hours for a double session."
+        "description": "The period before an appointment in which a cancellation is charged. Its length depends on the type of session, and the studio's handbook states it."
+      }
+    },
+    {
+      "op": "upsert_asset",
+      "asset_type": "pointer",
+      "base_version": 0,
+      "base_staged_op_id": null,
+      "change": "created",
+      "rationale": "The studio revises its handbook, so windows, charges and limits are read there and never copied.",
+      "content": {
+        "title": "Studio Policies Handbook",
+        "when_to_consult": "A cancellation window, a charge, a deposit or a limit on moving a session is about to be quoted or applied.",
+        "targets": [
+          {
+            "system": "Knowledge Base",
+            "ref": "<document id from search_knowledge>",
+            "location": "section 3, Cancellations and rescheduling"
+          }
+        ],
+        "instructions": "Search the Knowledge Base for the kind of session and the event (late cancellation, no-show, move), then read the whole passage before quoting it.\n"
       }
     },
     {
@@ -62,13 +82,12 @@
       },
       "content": {
         "title": "Late cancellation charges",
-        "description": "What a client owes when they cancel inside the late cancellation window, by session type. Use it when a client cancels or asks whether a cancellation is free.",
-        "body": "# Late cancellation charges\n\nA cancellation made inside the [[Late cancellation window]] is charged:\n\n| Session type | Window | Charge |\n|---|---|---|\n| Standard session | 24 hours | 50% of the session price |\n| Double session | 48 hours | 50% of the session price |\n| No-show | none | 100% of the session price |\n\nThe first late cancellation in a calendar year is waived. A cancellation outside the window is free.\n",
+        "description": "What to check before quoting a charge for a late cancellation or a no-show, and where the amounts are. Use it when a client cancels or asks whether a cancellation is free.",
+        "body": "# Late cancellation charges\n\nThe studio's policies handbook decides the charge. Read its section on cancellations each time and quote the amount from there. Check in this order:\n\n1. the type of session, because the [[Late cancellation window]] depends on it;\n2. whether the client cancelled inside that window, or did not come at all: a no-show has a charge of its own;\n3. whether the handbook's waiver for a first late cancellation applies to this client.\n",
         "owner": "Studio manager",
         "tags": [
           "booking",
-          "cancellation",
-          "pricing"
+          "cancellation"
         ]
       }
     },
@@ -84,8 +103,8 @@
       },
       "content": {
         "title": "Rescheduling instead of cancelling",
-        "description": "How a client moves a booked session without being charged, and the limits on doing so. Use it when a client asks to change a time rather than cancel.",
-        "body": "# Rescheduling instead of cancelling\n\nA session can be moved once, free of charge, if the request arrives outside the [[Late cancellation window]]. A second move counts as a cancellation and is charged under the late cancellation rules.\n",
+        "description": "When to offer a client a move instead of a cancellation, and what to check first. Use it when a client asks to change a time rather than cancel.",
+        "body": "# Rescheduling instead of cancelling\n\nOffer a move before a cancellation when the request arrives outside the [[Late cancellation window]]. Before you confirm it, check in the handbook how many times a session can be moved: a move beyond that limit counts as a cancellation and is charged like one.\n",
         "owner": "Studio manager",
         "tags": [
           "booking",
@@ -122,6 +141,22 @@
       "from_id": "Rescheduling instead of cancelling",
       "predicate": "references",
       "to_id": "Late cancellation window",
+      "base_version": 0,
+      "base_staged_op_id": null
+    },
+    {
+      "op": "create_link",
+      "from_id": "Late cancellation charges",
+      "predicate": "references",
+      "to_id": "Studio Policies Handbook",
+      "base_version": 0,
+      "base_staged_op_id": null
+    },
+    {
+      "op": "create_link",
+      "from_id": "Rescheduling instead of cancelling",
+      "predicate": "references",
+      "to_id": "Studio Policies Handbook",
       "base_version": 0,
       "base_staged_op_id": null
     }

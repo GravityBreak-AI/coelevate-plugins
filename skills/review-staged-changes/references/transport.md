@@ -18,7 +18,9 @@ A tool answers with JSON, and a refusal carries the service's status and reason 
 | The kits, and one kit | `kits`, `read` with `kit_id` |
 | One asset with its links | `read` with `asset_id` |
 | Where context came from: every source behind one asset, or the sources matching a file code or words of a title | `sources` with exactly one of `asset_id` or `query` (`limit` only with `query`) |
-| The recorded gaps | `gaps` |
+| The expert issues | `issues` |
+| Find the documents that bear on a question (offered with `knowledge:read`; a deployment with no Knowledge Base says so when called) | `search_knowledge` with `queries`, several phrasings |
+| Read the passage you will cite, by its citation | `read_knowledge` with `item` |
 
 `changeset` returns `changeset` (null when nothing is open; otherwise its `ops`, each with `staged_by.sources` (the batch's provenance plus any sources the op carried itself; an op's own `sources` list holds only the latter and is empty when it inherited the batch's), `carried_from` (null unless the op really came from an earlier changeset) and `decision`, but without the body of an upsert's `content` or the value of a patch's edit, and the review `items`), `base_release` and `revision`. `changeset` with `op_ids` returns those ops whole.
 

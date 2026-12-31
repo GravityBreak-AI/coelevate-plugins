@@ -4,9 +4,9 @@ Every call goes through the Coelevate connector: the MCP server the Coelevate pl
 
 ## Through the Coelevate connector
 
-**Connecting.** When the Coelevate tools are not offered, the person connects the connector: in Claude Code they type `/mcp`, pick the Coelevate connector (`coelevate-demo`, or the one added by hand for another deployment) and authenticate; in the Claude app they open **Customize**, then **Plugins**, then Coelevate, and connect `coelevate-demo` under its **Connectors** (a connector added by hand is under **Settings**, then **Connectors**). Their browser opens, they choose the project and the permissions on the consent page (OAuth), and the tools appear. Without the tools, merge nothing: point the person at the review screen in the Workspace.
+**Connecting.** When the Coelevate tools are not offered, the person connects the connector: in Claude Code they type `/mcp`, pick the Coelevate connector (`coelevate-demo`, or the one added by hand for another deployment) and authenticate; in the Claude app they open **Customize**, then **Plugins**, then Coelevate, and connect `coelevate-demo` under its **Connectors** (a connector added by hand is under **Settings**, then **Connectors**). Their browser opens, they choose the project and the permissions on the consent page (OAuth), and the tools appear. Without the tools, merge nothing: point the person at the review screen in Studio.
 
-**Credentials.** None to handle. There is no `.env`, no keyring, no variable and nothing to install, and no tool takes a credential or a project id: the connection reaches one project. Never read a `.env` file, and never ask for a secret in the chat. The tools the connector offers follow from what was granted, and `whoami` lists the connection's `scopes`: `context:read` to read, and `context:review_assets` to approve and merge. A connection made before the write tools existed holds `context:read` only: to write, the person removes the connector, adds it again and approves the permission on the consent page. Approving and merging need `context:review_assets`, which is off by default and offered only when the person ticked review on the consent page themselves. Without `approve` and `merge` among the connector's tools, the person did not grant review: say so, and point them at the review screen in the Workspace. Never look for another way or another credential.
+**Credentials.** None to handle. There is no `.env`, no keyring, no variable and nothing to install, and no tool takes a credential or a project id: the connection reaches one project. Never read a `.env` file, and never ask for a secret in the chat. The tools the connector offers follow from what was granted, and `whoami` lists the connection's `scopes`: `context:read` to read, and `context:review_assets` to approve and merge. A connection made before the write tools existed holds `context:read` only: to write, the person removes the connector, adds it again and approves the permission on the consent page. Approving and merging need `context:review_assets`, which is off by default and offered only when the person ticked review on the consent page themselves. Without `approve` and `merge` among the connector's tools, the person did not grant review: say so, and point them at the review screen in Studio. Never look for another way or another credential.
 
 A tool answers with JSON, and a refusal carries the service's status and reason (for example 409 `head_moved`).
 
@@ -19,8 +19,8 @@ A tool answers with JSON, and a refusal carries the service's status and reason 
 | Merge every approved op, naming the revision the approval answered | `merge` with `revision` |
 | The kits, and one kit | `kits`, `read` with `kit_id` |
 | The releases, or one release | `releases`, with `number` for one |
-| The recorded gaps | `gaps` |
-| Repair a kit or close a gap the release left out of date, after the second yes | `kit` and `gap` with their `action` |
+| The expert issues | `issues` |
+| Repair a kit, or dismiss or close an expert issue on the person's word, after the second yes | `kit` and `issue` with their `action` |
 
 ## Approving and merging
 

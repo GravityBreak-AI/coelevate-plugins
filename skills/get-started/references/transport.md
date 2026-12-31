@@ -17,9 +17,9 @@ A tool answers with JSON, and a refusal carries the service's status and reason 
 | The newest release | `releases` |
 | What exists, by type and title | `assets` with `limit` (and `offset` to page) |
 | What is staged and waiting for review (`changeset` is null when none is open) | `changeset` |
-| The recorded gaps | `gaps` |
+| The expert issues | `issues` |
 | A kit's change history | `journal` with `kit_id` |
 | Find assets by words, before proposing a page that may already exist | `search` with `query` |
 | Listing past sessions on this machine | none over the connector: Claude Code keeps transcripts on this machine, which step 3 reads with your own file tools when the session has them; otherwise map the workflows from the conversation and from asking |
 
-The writes of steps 5 to 7 (gaps, kits, staged ops, drafts) are the tools of [onboard-context's transport](../../onboard-context/references/transport.md) and [author-context-assets' transport](../../author-context-assets/references/transport.md); this skill adds none of its own.
+The writes of steps 5 to 7 (expert issues, kits, staged ops, drafts) are the tools of [onboard-context's transport](../../onboard-context/references/transport.md) and [author-context-assets' transport](../../author-context-assets/references/transport.md); this skill adds none of its own.
